@@ -1,0 +1,2547 @@
+<!DOCTYPE html>
+<html lang="hu" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOVA — Műveleti Portál</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            tactical: {
+              950: '#070b14',
+              900: '#0c1322',
+              850: '#111b2e',
+              800: '#162238',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #070b14;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.08), transparent 35%),
+        linear-gradient(to right, rgba(30, 41, 59, 0.25) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-blue-500/30 selection:text-blue-200">
+
+  <!-- ===================================================================== -->
+  <!-- BEJELENTKEZÉSI KÉPERNYŐ                                               -->
+  <!-- ===================================================================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-tactical-900/95 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <svg viewBox="0 0 64 76" class="w-8 h-9 shrink-0" aria-hidden="true">
+              <path d="M32 3 L58 14 V35 C58 53 46.5 66 32 73 C17.5 66 6 53 6 35 V14 Z" fill="#2c3e50" stroke="#475569" stroke-width="2" />
+              <path d="M32 9 L52 18 V35 C52 49.5 43 60.5 32 66.5 C21 60.5 12 49.5 12 35 V18 Z" fill="#e2e8f0" />
+              <path d="M24 34 V28 A8 8 0 0 1 40 28 V34" fill="none" stroke="#18c7d4" stroke-width="4" stroke-linecap="round" />
+              <rect x="20" y="33" width="24" height="19" rx="3.5" fill="#18c7d4" />
+              <circle cx="32" cy="40.5" r="2.3" fill="#ffffff" />
+              <path d="M31 41.5 H33 L33.8 47 H30.2 Z" fill="#ffffff" />
+            </svg>
+            <span class="text-sm font-mono font-extrabold uppercase tracking-widest text-white">NOVA</span>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">SZIGORÚAN BIZALMAS</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">NOVA Műveleti Portál Belépés</h1>
+        <p class="text-xs sm:text-sm text-slate-400">Lépj be a szolgálati fiókoddal a műveleti felület eléréséhez.</p>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label for="login-username" class="block text-xs font-semibold text-slate-300 mb-1.5">Felhasználónév</label>
+          <input id="login-username" type="text" required autocomplete="username" placeholder="Felhasználónév"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label for="login-password" class="block text-xs font-semibold text-slate-300 mb-1.5">Jelszó</label>
+          <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+        </div>
+        <div class="flex items-center justify-between">
+          <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+            <input id="login-remember" type="checkbox" checked
+              class="rounded border-slate-700 bg-tactical-950 text-blue-600 focus:ring-0 cursor-pointer" />
+            <span>Bejelentkezési adatok megjegyzése</span>
+          </label>
+        </div>
+        <p id="login-error" class="hidden text-xs font-semibold text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3.5 py-2.5"></p>
+        <button type="submit"
+          class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-lg shadow-blue-600/20 transition cursor-pointer">
+          Belépés a Portálra
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FŐ PORTÁL FELÜLET                                                     -->
+  <!-- ===================================================================== -->
+  <div id="portal-screen" class="hidden min-h-screen flex flex-col">
+
+    <!-- Felső fejléc -->
+    <header class="sticky top-0 z-30 bg-tactical-900/95 backdrop-blur-md border-b border-slate-800/90 w-full">
+      <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="toggleMobileSidebar()"
+            class="lg:hidden shrink-0 px-3 py-2 rounded-xl bg-tactical-850 hover:bg-tactical-800 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">
+            Menü
+          </button>
+          <svg viewBox="0 0 64 76" class="w-9 h-10 shrink-0" aria-hidden="true">
+            <path d="M32 3 L58 14 V35 C58 53 46.5 66 32 73 C17.5 66 6 53 6 35 V14 Z" fill="#2c3e50" stroke="#475569" stroke-width="2" />
+            <path d="M32 9 L52 18 V35 C52 49.5 43 60.5 32 66.5 C21 60.5 12 49.5 12 35 V18 Z" fill="#e2e8f0" />
+            <path d="M24 34 V28 A8 8 0 0 1 40 28 V34" fill="none" stroke="#18c7d4" stroke-width="4" stroke-linecap="round" />
+            <rect x="20" y="33" width="24" height="19" rx="3.5" fill="#18c7d4" />
+            <circle cx="32" cy="40.5" r="2.3" fill="#ffffff" />
+            <path d="M31 41.5 H33 L33.8 47 H30.2 Z" fill="#ffffff" />
+          </svg>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm sm:text-base font-extrabold text-white tracking-wider">NOVA</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">SI ATENTA</span>
+            </div>
+            <p class="text-[11px] text-slate-400 truncate">Nemzeti Nyomozó Iroda • Műveleti Portál</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 sm:gap-3 flex-wrap">
+          <div class="flex items-center gap-2.5 bg-tactical-850 border border-slate-800 rounded-xl px-3 py-1.5 min-w-0">
+            <div id="header-avatar"
+              class="w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-500/40 text-blue-300 font-mono font-bold text-xs flex items-center justify-center shrink-0">
+              KB
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="header-user-name" class="text-xs sm:text-sm font-bold text-white truncate">Kovács Bence</span>
+                <span id="header-user-badge" class="text-[11px] font-mono text-blue-400">#BO-01</span>
+              </div>
+              <p id="header-user-rank" class="text-[11px] text-slate-400 truncate">Ezredes • Bevetési Osztály Parancsnok</p>
+            </div>
+          </div>
+
+          <select id="duty-status-select" onchange="changeDutyStatus(this.value)"
+            class="px-3 py-2 rounded-xl bg-tactical-850 hover:bg-tactical-800 border border-slate-700 text-xs font-bold text-emerald-300 focus:outline-none focus:border-blue-500 cursor-pointer">
+            <option value="Szolgálatban">Szolgálatban</option>
+            <option value="Készenlétben">Készenlétben</option>
+            <option value="Szolgálaton kívül">Szolgálaton kívül</option>
+          </select>
+
+          <button type="button" onclick="logout()"
+            class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-bold text-rose-300 transition cursor-pointer">
+            Kilépés
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Tartalom: Oldalsáv + Fő nézetek -->
+    <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 flex-1 flex flex-col lg:flex-row gap-6 items-start">
+
+      <!-- Bal oldali menü -->
+      <aside id="sidebar-nav" class="hidden lg:block w-full lg:w-64 shrink-0 bg-tactical-900/90 border border-slate-800 rounded-2xl p-3 space-y-1">
+        <p class="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-slate-500">Szolgálati Menü</p>
+        <button type="button" data-tab="overview" onclick="switchTab('overview')"
+          class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-tactical-850 hover:text-white transition cursor-pointer">
+          Szolgálati Infó
+        </button>
+        <button type="button" data-tab="reports" onclick="switchTab('reports')"
+          class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-tactical-850 hover:text-white transition cursor-pointer">
+          Jelentések
+        </button>
+        <button type="button" data-tab="events" onclick="switchTab('events')"
+          class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-tactical-850 hover:text-white transition cursor-pointer">
+          Események
+        </button>
+        <button type="button" data-tab="vehicles" onclick="switchTab('vehicles')"
+          class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-tactical-850 hover:text-white transition cursor-pointer">
+          Járműpark
+        </button>
+        <button type="button" data-tab="ranks" onclick="switchTab('ranks')"
+          class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-tactical-850 hover:text-white transition cursor-pointer">
+          Rangok &amp; Állomány
+        </button>
+        <button type="button" data-tab="bbcode" onclick="switchTab('bbcode')"
+          class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-tactical-850 hover:text-white transition cursor-pointer">
+          BB-code/gov
+        </button>
+        <button type="button" data-tab="guides" onclick="switchTab('guides')"
+          class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-tactical-850 hover:text-white transition cursor-pointer">
+          Segédletek
+        </button>
+
+        <div id="admin-nav-section" class="hidden pt-3 mt-2 border-t border-slate-800 space-y-1">
+          <p class="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-amber-400">Parancsnokság</p>
+          <button type="button" data-tab="admin" onclick="switchTab('admin')"
+            class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-amber-200 hover:bg-amber-500/10 transition cursor-pointer">
+            Fiókkezelés / Admin
+          </button>
+        </div>
+      </aside>
+
+      <!-- Jobb oldali fő tartalom -->
+      <main class="flex-1 w-full min-w-0 space-y-6">
+
+        <!-- 1. SZOLGÁLATI INFÓ -->
+        <section id="tab-overview" class="tab-panel space-y-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Szolgálati Infó</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Személyi karton, saját jelentések és fegyelmi hibapontok</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-tactical-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5">
+              <p class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Saját Jelentések</p>
+              <p id="stat-my-reports" class="text-2xl sm:text-3xl font-extrabold text-white font-mono mt-1">0</p>
+              <p class="text-xs text-slate-400 mt-1">Beküldött jelentéseid száma</p>
+            </div>
+            <div class="bg-tactical-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5">
+              <p class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Aktív Hibapontok</p>
+              <p id="stat-my-penalties" class="text-2xl sm:text-3xl font-extrabold text-rose-400 font-mono mt-1">0</p>
+              <p class="text-xs text-slate-400 mt-1">Kattints egy pontra az indoklásért</p>
+            </div>
+            <div class="bg-tactical-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5">
+              <p class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Aktuális Állapot</p>
+              <p id="stat-duty-state" class="text-lg sm:text-xl font-extrabold text-emerald-400 mt-2">Szolgálatban</p>
+              <p class="text-xs text-slate-400 mt-1">A fejlécben bármikor módosítható</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Személyi karton -->
+            <div class="bg-tactical-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+              <h3 class="text-base font-bold text-white border-b border-slate-800 pb-2.5">Személyi Karton</h3>
+              <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                <div class="bg-tactical-950/70 border border-slate-800/80 rounded-xl p-3">
+                  <dt class="text-[11px] text-slate-400">Teljes név</dt>
+                  <dd id="card-fullname" class="font-bold text-white mt-0.5">—</dd>
+                </div>
+                <div class="bg-tactical-950/70 border border-slate-800/80 rounded-xl p-3">
+                  <dt class="text-[11px] text-slate-400">Jelvényszám</dt>
+                  <dd id="card-badge" class="font-mono font-bold text-blue-300 mt-0.5">—</dd>
+                </div>
+                <div class="bg-tactical-950/70 border border-slate-800/80 rounded-xl p-3">
+                  <dt class="text-[11px] text-slate-400">Rendfokozat</dt>
+                  <dd id="card-rank" class="font-semibold text-slate-200 mt-0.5">—</dd>
+                </div>
+                <div class="bg-tactical-950/70 border border-slate-800/80 rounded-xl p-3">
+                  <dt class="text-[11px] text-slate-400">Beosztás</dt>
+                  <dd id="card-role" class="font-semibold text-slate-200 mt-0.5">—</dd>
+                </div>
+              </dl>
+            </div>
+
+            <!-- Kattintható hibapontok -->
+            <div class="bg-tactical-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <h3 class="text-base font-bold text-white">Hibapontok</h3>
+                <span class="text-[11px] text-slate-400">Kattintható</span>
+              </div>
+              <div id="my-penalties-list" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- Saját legutóbbi jelentések -->
+          <div class="bg-tactical-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 class="text-base font-bold text-white border-b border-slate-800 pb-2.5">Legutóbbi Saját Jelentéseim</h3>
+            <div id="my-recent-reports" class="space-y-2.5"></div>
+          </div>
+        </section>
+
+        <!-- 2. JELENTÉSEK -->
+        <section id="tab-reports" class="tab-panel hidden space-y-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Jelentések</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Műveleti jelentések beküldése, bírálata és törlése</p>
+          </div>
+
+          <form id="report-form" class="bg-tactical-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h3 class="text-base font-bold text-white">Új Jelentés Beküldése</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label for="report-type" class="block text-xs font-semibold text-slate-300 mb-1.5">Jelentés típusa *</label>
+                <select id="report-type" required
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:border-blue-500">
+                  <option value="Rajtaütés">Rajtaütés</option>
+                  <option value="Kíséret">Kíséret</option>
+                  <option value="Intézkedés">Intézkedés</option>
+                  <option value="Felderítés">Felderítés</option>
+                </select>
+              </div>
+              <div class="md:col-span-2">
+                <label for="report-title" class="block text-xs font-semibold text-slate-300 mb-1.5">Cím / Ügyszám *</label>
+                <input id="report-title" type="text" required placeholder="pl. BO-2026-041 — Célzott elfogás"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              </div>
+            </div>
+            <div>
+              <label for="report-summary" class="block text-xs font-semibold text-slate-300 mb-1.5">Részletes összefoglaló *</label>
+              <textarea id="report-summary" rows="3" required placeholder="Írd le röviden a művelet lefolyását, résztvevőket, eredményt..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"></textarea>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit"
+                class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs sm:text-sm font-bold text-white transition cursor-pointer">
+                Jelentés Beküldése
+              </button>
+            </div>
+          </form>
+
+          <div id="reports-list" class="space-y-5"></div>
+        </section>
+
+        <!-- 3. ESEMÉNYEK -->
+        <section id="tab-events" class="tab-panel hidden space-y-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Események</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Osztályszintű műveletek, eligazítások és visszajelzések</p>
+          </div>
+
+          <form id="event-form" class="hidden bg-tactical-900/90 border border-amber-500/30 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-white">Új Esemény Létrehozása</h3>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">ADMIN</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label for="event-title" class="block text-xs font-semibold text-slate-300 mb-1.5">Esemény megnevezése *</label>
+                <input id="event-title" type="text" required placeholder="pl. Éjszakai bevetési eligazítás"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label for="event-date" class="block text-xs font-semibold text-slate-300 mb-1.5">Időpont *</label>
+                <input id="event-date" type="text" required placeholder="pl. 2026.12.10. 20:00"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label for="event-location" class="block text-xs font-semibold text-slate-300 mb-1.5">Helyszín *</label>
+                <input id="event-location" type="text" required placeholder="pl. NNI Bázis — Hangár"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              </div>
+            </div>
+            <div>
+              <label for="event-desc" class="block text-xs font-semibold text-slate-300 mb-1.5">Leírás / Tudnivalók *</label>
+              <textarea id="event-desc" rows="2" required placeholder="Kötelező felszerelés, eligazítás részletei..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"></textarea>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit"
+                class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs sm:text-sm font-bold text-slate-950 transition cursor-pointer">
+                + Esemény Kiírása
+              </button>
+            </div>
+          </form>
+
+          <div id="events-list" class="space-y-4"></div>
+        </section>
+
+        <!-- 4. JÁRMŰPARK -->
+        <section id="tab-vehicles" class="tab-panel hidden space-y-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Szolgálati Járműpark</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Bevetési járművek foglalása, leadása és parancsnoki kezelése</p>
+          </div>
+
+          <form id="add-vehicle-form" class="hidden bg-tactical-900/90 border border-amber-500/30 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-white">Új Jármű Hozzáadása a Parkhoz</h3>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">ADMIN</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label for="veh-name" class="block text-xs font-semibold text-slate-300 mb-1.5">Jármű neve *</label>
+                <input id="veh-name" type="text" required placeholder="pl. Audi RS6 Avant NNI"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label for="veh-plate" class="block text-xs font-semibold text-slate-300 mb-1.5">Rendszám *</label>
+                <input id="veh-plate" type="text" required placeholder="pl. NNI-BO87"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label for="veh-type" class="block text-xs font-semibold text-slate-300 mb-1.5">Típus *</label>
+                <input id="veh-type" type="text" required placeholder="pl. Jelöletlen / Páncélozott"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label for="veh-image" class="block text-xs font-semibold text-slate-300 mb-1.5">Kép URL (opcionális)</label>
+                <input id="veh-image" type="url" placeholder="https://..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit"
+                class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs sm:text-sm font-bold text-slate-950 transition cursor-pointer">
+                + Jármű Hozzáadása
+              </button>
+            </div>
+          </form>
+
+          <div id="vehicles-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- 5. RANGOK & ÁLLOMÁNY -->
+        <section id="tab-ranks" class="tab-panel hidden space-y-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Rangok &amp; Állomány</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Kattints bármelyik rangra a felvehető duty itemek megtekintéséhez</p>
+          </div>
+
+          <form id="add-rank-form" class="hidden bg-tactical-900/90 border border-amber-500/30 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-white">Új Rang Hozzáadása</h3>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">ADMIN</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label for="new-rank-name" class="block text-xs font-semibold text-slate-300 mb-1.5">Rang neve *</label>
+                <input id="new-rank-name" type="text" required placeholder="pl. Főoperátor"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label for="new-rank-code" class="block text-xs font-semibold text-slate-300 mb-1.5">Kód *</label>
+                <input id="new-rank-code" type="text" required placeholder="pl. BO-R5"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label for="new-rank-wage" class="block text-xs font-semibold text-slate-300 mb-1.5">Óránkénti fizetés (Ft / óra) *</label>
+                <input id="new-rank-wage" type="number" min="0" step="100" required placeholder="pl. 14000"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label for="new-rank-desc" class="block text-xs font-semibold text-slate-300 mb-1.5">Leírás *</label>
+                <input id="new-rank-desc" type="text" required placeholder="pl. Tapasztalt bevetési tag"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+              </div>
+            </div>
+            <div>
+              <label for="new-rank-items" class="block text-xs font-semibold text-slate-300 mb-1.5">Felvehető duty itemek (vesszővel elválasztva)</label>
+              <input id="new-rank-items" type="text" placeholder="pl. MP5, Glock-17, Sokkoló, Bilincs, Kevlar mellény"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+            </div>
+            <div class="flex justify-end">
+              <button type="submit"
+                class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs sm:text-sm font-bold text-slate-950 transition cursor-pointer">
+                + Rang Hozzáadása
+              </button>
+            </div>
+          </form>
+
+          <div id="ranks-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+          <div class="bg-tactical-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 class="text-base font-bold text-white border-b border-slate-800 pb-2.5">Aktív Állomány</h3>
+            <div id="roster-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+        </section>
+
+        <!-- 5B. BB-CODE / GOV -->
+        <section id="tab-bbcode" class="tab-panel hidden space-y-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">BB-code/gov</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Fórum BB-code sablonok és /gov felhívások másolása, hozzáadása és törlése</p>
+          </div>
+
+          <form id="add-bbcode-form" class="bg-tactical-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h3 class="text-base font-bold text-white">Új BB-code / gov Sablon Hozzáadása</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label for="bbcode-category" class="block text-xs font-semibold text-slate-300 mb-1.5">Típus *</label>
+                <select id="bbcode-category" required
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:border-blue-500">
+                  <option value="BB-code">BB-code</option>
+                  <option value="/gov">/gov</option>
+                </select>
+              </div>
+              <div class="md:col-span-2">
+                <label for="bbcode-title" class="block text-xs font-semibold text-slate-300 mb-1.5">Megnevezés *</label>
+                <input id="bbcode-title" type="text" required placeholder="pl. Fórumra elfogadás BB-code / Toborzó /gov"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              </div>
+            </div>
+            <div>
+              <label for="bbcode-content" class="block text-xs font-semibold text-slate-300 mb-1.5">Szöveg / BB-code tartalom *</label>
+              <textarea id="bbcode-content" rows="5" required placeholder="Illeszd be vagy írd ide a BB-code vagy /gov szöveget..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"></textarea>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit"
+                class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs sm:text-sm font-bold text-white transition cursor-pointer">
+                + Hozzáadás
+              </button>
+            </div>
+          </form>
+
+          <div id="bbcode-list" class="space-y-4"></div>
+        </section>
+
+        <!-- 5C. SEGÉDLETEK -->
+        <section id="tab-guides" class="tab-panel hidden space-y-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Segédletek</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Tananyagok, vizsgaköteles szabályzatok, hasznos linkek és aktaírási segédletek</p>
+          </div>
+
+          <div id="guides-list" class="space-y-5"></div>
+        </section>
+
+        <!-- 6. FIÓKKEZELÉS / ADMIN -->
+        <section id="tab-admin" class="tab-panel hidden space-y-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Fiókkezelés / Admin</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Új fiókok létrehozása, karakteradatok szerkesztése és hibapont kiosztása</p>
+          </div>
+
+          <form id="create-user-form" class="bg-tactical-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h3 class="text-base font-bold text-white">Új Szolgálati Fiók Létrehozása</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div>
+                <label for="new-acc-username" class="block text-xs font-semibold text-slate-300 mb-1.5">Felhasználónév *</label>
+                <input id="new-acc-username" type="text" required placeholder="pl. kovacs.anna"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label for="new-acc-password" class="block text-xs font-semibold text-slate-300 mb-1.5">Jelszó *</label>
+                <input id="new-acc-password" type="password" required placeholder="Min. 4 karakter"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label for="new-acc-fullname" class="block text-xs font-semibold text-slate-300 mb-1.5">Karakter teljes neve *</label>
+                <input id="new-acc-fullname" type="text" required placeholder="pl. Kovács Anna"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label for="new-acc-badge" class="block text-xs font-semibold text-slate-300 mb-1.5">Jelvényszám *</label>
+                <input id="new-acc-badge" type="text" required placeholder="pl. BO-14"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label for="new-acc-rank" class="block text-xs font-semibold text-slate-300 mb-1.5">Rendfokozat *</label>
+                <input id="new-acc-rank" type="text" required placeholder="pl. Főhadnagy"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label for="new-acc-role" class="block text-xs font-semibold text-slate-300 mb-1.5">Beosztás *</label>
+                <input id="new-acc-role" type="text" required placeholder="pl. Bevetési operátor"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-4 flex-wrap pt-1">
+              <label class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-300 cursor-pointer">
+                <input id="new-acc-admin" type="checkbox" class="rounded border-slate-700 bg-tactical-950 text-blue-600 focus:ring-0" />
+                <span>Adminisztrátori jogosultság</span>
+              </label>
+              <button type="submit"
+                class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs sm:text-sm font-bold text-white transition cursor-pointer">
+                Fiók Létrehozása
+              </button>
+            </div>
+          </form>
+
+          <div id="admin-accounts-list" class="space-y-3"></div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODÁLIS ABLAKOK                                                       -->
+  <!-- ===================================================================== -->
+
+  <!-- Hibapont részletei -->
+  <div id="penalty-detail-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-tactical-900 border border-rose-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+        <div>
+          <h4 id="penalty-detail-title" class="text-base sm:text-lg font-bold text-white">Hibapont részletei</h4>
+          <p id="penalty-detail-date" class="text-xs font-mono text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closePenaltyDetailModal()" class="px-2.5 py-1 text-xs font-bold text-slate-400 hover:text-white rounded-lg cursor-pointer">
+          Bezár
+        </button>
+      </div>
+      <div class="space-y-2 text-xs sm:text-sm">
+        <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Indoklás</p>
+        <p id="penalty-detail-reason" class="p-3 rounded-xl bg-tactical-950/80 border border-slate-800 text-slate-200 break-words"></p>
+        <p id="penalty-detail-issuer" class="text-xs text-slate-400"></p>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+        <button type="button" id="penalty-detail-delete-btn"
+          class="hidden px-3.5 py-2 text-xs font-bold rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-200 transition cursor-pointer">
+          Törlés
+        </button>
+        <button type="button" onclick="closePenaltyDetailModal()"
+          class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition cursor-pointer">
+          Bezárás
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hibapont kiosztása -->
+  <div id="give-penalty-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-tactical-900 border border-rose-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h4 class="text-base font-bold text-white">Hibapont Kiosztása</h4>
+        <button type="button" onclick="closeGivePenaltyModal()" class="px-2.5 py-1 text-xs font-bold text-slate-400 hover:text-white rounded-lg cursor-pointer">
+          Bezár
+        </button>
+      </div>
+      <p id="penalty-target-label" class="text-xs font-semibold text-rose-300"></p>
+      <form id="give-penalty-form" class="space-y-3.5">
+        <input type="hidden" id="penalty-target-username" />
+        <div>
+          <label for="penalty-points" class="block text-xs font-semibold text-slate-300 mb-1">Hibapontok száma *</label>
+          <input id="penalty-points" type="number" min="1" max="100" value="1" required
+            class="w-full px-3.5 py-2 rounded-xl bg-tactical-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-rose-500" />
+        </div>
+        <div>
+          <label for="penalty-reason" class="block text-xs font-semibold text-slate-300 mb-1">Indoklás *</label>
+          <textarea id="penalty-reason" rows="3" required placeholder="Add meg a hibapont pontos indoklását..."
+            class="w-full px-3.5 py-2 rounded-xl bg-tactical-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeGivePenaltyModal()"
+            class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
+            Mégse
+          </button>
+          <button type="submit"
+            class="px-4 py-2 text-xs font-bold rounded-xl bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer">
+            Hibapont Kiadása
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Jármű szerkesztése -->
+  <div id="edit-vehicle-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-tactical-900 border border-amber-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h4 class="text-base font-bold text-white">Jármű Szerkesztése</h4>
+        <button type="button" onclick="closeVehicleModal()" class="px-2.5 py-1 text-xs font-bold text-slate-400 hover:text-white rounded-lg cursor-pointer">
+          Bezár
+        </button>
+      </div>
+      <form id="edit-vehicle-form" class="space-y-3.5">
+        <input type="hidden" id="edit-veh-id" />
+        <div>
+          <label for="edit-veh-name" class="block text-xs font-semibold text-slate-300 mb-1">Jármű neve *</label>
+          <input id="edit-veh-name" type="text" required
+            class="w-full px-3.5 py-2 rounded-xl bg-tactical-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label for="edit-veh-plate" class="block text-xs font-semibold text-slate-300 mb-1">Rendszám *</label>
+          <input id="edit-veh-plate" type="text" required
+            class="w-full px-3.5 py-2 rounded-xl bg-tactical-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label for="edit-veh-type" class="block text-xs font-semibold text-slate-300 mb-1">Típus *</label>
+          <input id="edit-veh-type" type="text" required
+            class="w-full px-3.5 py-2 rounded-xl bg-tactical-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label for="edit-veh-image" class="block text-xs font-semibold text-slate-300 mb-1">Kép URL (opcionális)</label>
+          <input id="edit-veh-image" type="url"
+            class="w-full px-3.5 py-2 rounded-xl bg-tactical-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeVehicleModal()"
+            class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
+            Mégse
+          </button>
+          <button type="submit"
+            class="px-4 py-2 text-xs font-bold rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 transition cursor-pointer">
+            Mentés
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Karakteradatok szerkesztése -->
+  <div id="edit-user-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-tactical-900 border border-blue-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h4 class="text-base font-bold text-white">Karakteradatok Szerkesztése</h4>
+        <button type="button" onclick="closeEditUserModal()" class="px-2.5 py-1 text-xs font-bold text-slate-400 hover:text-white rounded-lg cursor-pointer">
+          Bezár
+        </button>
+      </div>
+      <form id="edit-user-form" class="space-y-3.5">
+        <input type="hidden" id="edit-user-username" />
+        <div>
+          <label for="edit-user-fullname" class="block text-xs font-semibold text-slate-300 mb-1">Karakter teljes neve *</label>
+          <input id="edit-user-fullname" type="text" required
+            class="w-full px-3.5 py-2 rounded-xl bg-tactical-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label for="edit-user-badge" class="block text-xs font-semibold text-slate-300 mb-1">Jelvényszám *</label>
+          <input id="edit-user-badge" type="text" required
+            class="w-full px-3.5 py-2 rounded-xl bg-tactical-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label for="edit-user-rank" class="block text-xs font-semibold text-slate-300 mb-1">Rendfokozat *</label>
+          <input id="edit-user-rank" type="text" required
+            class="w-full px-3.5 py-2 rounded-xl bg-tactical-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label for="edit-user-role" class="block text-xs font-semibold text-slate-300 mb-1">Beosztás *</label>
+          <input id="edit-user-role" type="text" required
+            class="w-full px-3.5 py-2 rounded-xl bg-tactical-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-blue-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditUserModal()"
+            class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
+            Mégse
+          </button>
+          <button type="submit"
+            class="px-4 py-2 text-xs font-bold rounded-xl bg-blue-600 hover:bg-blue-500 text-white transition cursor-pointer">
+            Mentés
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Rang részletek / Duty itemek ablak -->
+  <div id="rank-detail-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-tactical-900 border border-blue-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+        <div>
+          <span id="rank-detail-code" class="text-[10px] font-mono uppercase tracking-wider text-blue-400">R-00</span>
+          <h4 id="rank-detail-title" class="text-base sm:text-lg font-bold text-white mt-0.5">Rang neve</h4>
+          <p id="rank-detail-desc" class="text-xs text-slate-400 mt-0.5"></p>
+          <p id="rank-detail-wage" class="text-xs font-mono font-bold text-emerald-400 mt-1"></p>
+        </div>
+        <button type="button" onclick="closeRankDetailModal()" class="px-2.5 py-1 text-xs font-bold text-slate-400 hover:text-white rounded-lg cursor-pointer">
+          Bezár
+        </button>
+      </div>
+      <div class="space-y-2">
+        <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Felvehető Duty Itemek</p>
+        <div id="rank-detail-items" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div class="flex justify-end pt-2 border-t border-slate-800">
+        <button type="button" onclick="closeRankDetailModal()"
+          class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition cursor-pointer">
+          Bezárás
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rang teljes szerkesztése ablak (Admin) -->
+  <div id="edit-rank-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-tactical-900 border border-amber-500/40 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h4 class="text-base font-bold text-white">Rang Szerkesztése</h4>
+        <button type="button" onclick="closeEditRankModal()" class="px-2.5 py-1 text-xs font-bold text-slate-400 hover:text-white rounded-lg cursor-pointer">
+          Bezár
+        </button>
+      </div>
+      <form id="edit-rank-form" class="space-y-3.5">
+        <input type="hidden" id="edit-rank-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label for="edit-rank-name" class="block text-xs font-semibold text-slate-300 mb-1">Rang neve *</label>
+            <input id="edit-rank-name" type="text" required
+              class="w-full px-3.5 py-2 rounded-xl bg-tactical-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label for="edit-rank-code" class="block text-xs font-semibold text-slate-300 mb-1">Kód *</label>
+            <input id="edit-rank-code" type="text" required
+              class="w-full px-3.5 py-2 rounded-xl bg-tactical-950 border border-slate-700 text-sm font-mono text-white focus:outline-none focus:border-amber-500" />
+          </div>
+        </div>
+        <div>
+          <label for="edit-rank-wage" class="block text-xs font-semibold text-slate-300 mb-1">Óránkénti fizetés (Ft / óra) *</label>
+          <input id="edit-rank-wage" type="number" min="0" step="100" required
+            class="w-full px-3.5 py-2 rounded-xl bg-tactical-950 border border-slate-700 text-sm font-mono text-white focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label for="edit-rank-desc" class="block text-xs font-semibold text-slate-300 mb-1">Leírás *</label>
+          <input id="edit-rank-desc" type="text" required
+            class="w-full px-3.5 py-2 rounded-xl bg-tactical-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label for="edit-rank-items" class="block text-xs font-semibold text-slate-300 mb-1">Felvehető duty itemek (vesszővel elválasztva)</label>
+          <textarea id="edit-rank-items" rows="3" placeholder="pl. MP5, Sokkoló, Bilincs, Kevlar mellény, Gázálarc"
+            class="w-full px-3.5 py-2 rounded-xl bg-tactical-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditRankModal()"
+            class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
+            Mégse
+          </button>
+          <button type="submit"
+            class="px-4 py-2 text-xs font-bold rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 transition cursor-pointer">
+            Mentés
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Esemény törlés megerősítés -->
+  <div id="confirm-delete-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-tactical-900 border border-red-500/40 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <h4 class="text-base font-bold text-white">Esemény Törlése</h4>
+      <p id="confirm-delete-text" class="text-xs sm:text-sm text-slate-300">Biztosan törölni szeretnéd ezt az eseményt?</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeDeleteModal()"
+          class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
+          Mégse
+        </button>
+        <button type="button" id="confirm-delete-btn"
+          class="px-4 py-2 text-xs font-bold rounded-xl bg-red-600 hover:bg-red-500 text-white transition cursor-pointer">
+          Törlés
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Jármű törlés megerősítés -->
+  <div id="confirm-delete-vehicle-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-tactical-900 border border-red-500/40 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <h4 class="text-base font-bold text-white">Jármű Törlése</h4>
+      <p id="confirm-delete-vehicle-text" class="text-xs sm:text-sm text-slate-300">Biztosan törölni szeretnéd ezt a járművet?</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeDeleteVehicleModal()"
+          class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
+          Mégse
+        </button>
+        <button type="button" id="confirm-delete-vehicle-btn"
+          class="px-4 py-2 text-xs font-bold rounded-xl bg-red-600 hover:bg-red-500 text-white transition cursor-pointer">
+          Törlés
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rang törlés megerősítés -->
+  <div id="confirm-delete-rank-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-tactical-900 border border-red-500/40 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <h4 class="text-base font-bold text-white">Rang Törlése</h4>
+      <p id="confirm-delete-rank-text" class="text-xs sm:text-sm text-slate-300">Biztosan törölni szeretnéd ezt a rangot?</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeDeleteRankModal()"
+          class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
+          Mégse
+        </button>
+        <button type="button" id="confirm-delete-rank-btn"
+          class="px-4 py-2 text-xs font-bold rounded-xl bg-red-600 hover:bg-red-500 text-white transition cursor-pointer">
+          Törlés
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fiók törlés megerősítés -->
+  <div id="confirm-delete-user-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-tactical-900 border border-red-500/40 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <h4 class="text-base font-bold text-white">Fiók Törlése</h4>
+      <p id="confirm-delete-user-text" class="text-xs sm:text-sm text-slate-300">Biztosan törölni szeretnéd ezt a fiókot?</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeDeleteUserModal()"
+          class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
+          Mégse
+        </button>
+        <button type="button" id="confirm-delete-user-btn"
+          class="px-4 py-2 text-xs font-bold rounded-xl bg-red-600 hover:bg-red-500 text-white transition cursor-pointer">
+          Törlés
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Segédlet link szerkesztése (Admin) -->
+  <div id="edit-guide-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-tactical-900 border border-amber-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h4 class="text-base font-bold text-white">Segédlet Link Szerkesztése</h4>
+        <button type="button" onclick="closeEditGuideModal()" class="px-2.5 py-1 text-xs font-bold text-slate-400 hover:text-white rounded-lg cursor-pointer">
+          Bezár
+        </button>
+      </div>
+      <form id="edit-guide-form" class="space-y-3.5">
+        <input type="hidden" id="edit-guide-id" />
+        <div>
+          <label for="edit-guide-label" class="block text-xs font-semibold text-slate-300 mb-1">Megnevezés</label>
+          <input id="edit-guide-label" type="text" required
+            class="w-full px-3.5 py-2 rounded-xl bg-tactical-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label for="edit-guide-url" class="block text-xs font-semibold text-slate-300 mb-1">Cél URL (ahova a „Katt ide” dob) *</label>
+          <input id="edit-guide-url" type="url" required placeholder="https://..."
+            class="w-full px-3.5 py-2 rounded-xl bg-tactical-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditGuideModal()"
+            class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
+            Mégse
+          </button>
+          <button type="submit"
+            class="px-4 py-2 text-xs font-bold rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 transition cursor-pointer">
+            Mentés
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast üzenet -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl bg-tactical-850 border border-slate-700 text-xs sm:text-sm font-semibold text-white shadow-2xl"></div>
+
+  <script>
+    const STORAGE_KEY = 'nni_bo_portal_v5';
+    const SAVED_CREDS_KEY = 'nni_bo_saved_creds_v1';
+
+    const DEFAULT_STATE = {
+      currentUser: null,
+      activeTab: 'overview',
+      dutyStatus: 'Szolgálatban',
+      accounts: [
+        {
+          username: 'parancsnok',
+          passwordHash: hashPassword('nni2026'),
+          fullName: 'Kovács Bence',
+          badge: 'BO-01',
+          rank: 'Ezredes',
+          role: 'Bevetési Osztály Parancsnok',
+          isAdmin: true,
+        },
+        {
+          username: 'operator',
+          passwordHash: hashPassword('bevetes123'),
+          fullName: 'Nagy Dávid',
+          badge: 'BO-07',
+          rank: 'Százados',
+          role: 'Bevetési Operátor',
+          isAdmin: false,
+        },
+      ],
+      penalties: {
+        operator: [
+          {
+            id: 'pen-1',
+            points: 1,
+            reason: 'Késés az eligazításról műveleti felkészülés közben.',
+            issuedBy: 'Kovács Bence (#BO-01)',
+            date: '2026.12.01. 18:15',
+          },
+        ],
+      },
+      reports: [
+        {
+          id: 'rep-1',
+          type: 'Rajtaütés',
+          title: 'BO-2026-019 — Fegyverrejtekhely felszámolás',
+          summary: 'Sikeres behatolás és biztosítás a kijelölt objektumban, személyi sérülés nem történt.',
+          authorUsername: 'operator',
+          authorName: 'Nagy Dávid',
+          authorBadge: 'BO-07',
+          date: '2026.12.03. 21:10',
+          status: 'Függőben',
+          reviewedBy: null,
+          reviewedAt: null,
+        },
+        {
+          id: 'rep-2',
+          type: 'Kíséret',
+          title: 'BO-2026-014 — Védett szállítmány kísérése',
+          summary: 'A szállítmány rendben, incidens nélkül megérkezett a célállomásra.',
+          authorUsername: 'parancsnok',
+          authorName: 'Kovács Bence',
+          authorBadge: 'BO-01',
+          date: '2026.12.02. 14:40',
+          status: 'Elfogadva',
+          reviewedBy: 'Kovács Bence (#BO-01)',
+          reviewedAt: '2026.12.02. 15:05',
+        },
+        {
+          id: 'rep-3',
+          type: 'Felderítés',
+          title: 'BO-2026-011 — Címellenőrzés',
+          summary: 'Hiányos adatlap miatt visszaküldve kiegészítésre.',
+          authorUsername: 'operator',
+          authorName: 'Nagy Dávid',
+          authorBadge: 'BO-07',
+          date: '2026.11.30. 11:20',
+          status: 'Elutasítva',
+          reviewedBy: 'Kovács Bence (#BO-01)',
+          reviewedAt: '2026.11.30. 12:00',
+        },
+      ],
+      events: [
+        {
+          id: 'ev-1',
+          title: 'Bevetési Taktikai Gyakorlat',
+          date: '2026.12.08. 19:00',
+          location: 'NNI Lőtér & Kiképzőbázis',
+          desc: 'Kötelező részvétel a szolgálatban lévő állomány számára. Teljes taktikai felszerelés ajánlott.',
+          responses: {
+            parancsnok: 'yes',
+          },
+        },
+      ],
+      vehicles: [
+        {
+          id: 'veh-1',
+          name: 'BMW M5 F90 Jelöletlen',
+          plate: 'NNI-BO01',
+          type: 'Jelöletlen elfogó',
+          image: '',
+          bookedBy: null,
+        },
+        {
+          id: 'veh-2',
+          name: 'Lenco BearCat G3',
+          plate: 'NNI-BO02',
+          type: 'Páncélozott csapatszállító',
+          image: '',
+          bookedBy: null,
+        },
+        {
+          id: 'veh-3',
+          name: 'Mercedes-Benz G63 AMG',
+          plate: 'NNI-BO03',
+          type: 'Terepjáró bevetési',
+          image: '',
+          bookedBy: null,
+        },
+      ],
+      ranks: [
+        {
+          id: 'r-1',
+          code: 'BO-R1',
+          name: 'Kadét / Újonc',
+          hourlyWage: 8500,
+          desc: 'Alapkiképzés alatt álló bevetési állomány.',
+          dutyItems: ['Sokkoló', 'Bilincs', 'Kevlar mellény', 'Rádió'],
+        },
+        {
+          id: 'r-2',
+          code: 'BO-R2',
+          name: 'Operátor',
+          hourlyWage: 12000,
+          desc: 'Önálló bevetési és intézkedési jogosultsággal rendelkező tag.',
+          dutyItems: ['MP5', 'Glock-17', 'Sokkoló', 'Bilincs', 'Kevlar mellény', 'Füstgránát'],
+        },
+        {
+          id: 'r-3',
+          code: 'BO-R3',
+          name: 'Csoportvezető',
+          hourlyWage: 15500,
+          desc: 'Rajok és bevetési egységek helyszíni irányítója.',
+          dutyItems: ['M4A1', 'MP5', 'Glock-17', 'Villanógránát', 'Füstgránát', 'Kevlar mellény', 'Kos'],
+        },
+        {
+          id: 'r-4',
+          code: 'BO-R4',
+          name: 'Parancsnok',
+          hourlyWage: 20000,
+          desc: 'A Bevetési Osztály teljes körű vezetője.',
+          dutyItems: ['M4A1', 'HK416', 'Mesterlövész puska', 'Villanógránát', 'Füstgránát', 'Nehéz páncélzat', 'Parancsnoki felszerelés'],
+        },
+      ],
+      bbcodes: [
+        {
+          id: 'bb-1',
+          category: 'BB-code',
+          title: 'ELFOGADVA',
+          content: `[center][img]https://i.imgur.com/TDHMFx0.png[/img][/center]\n\n[b][color=#4682b4]Tisztelt Jelentkező![/color][/b]\n\nÖrömmel értesítjük, hogy a Nemzeti Nyomozó Iroda vezetősége feldolgozta a jelentkezési lapját, és a leírtak alapján úgy határozott, hogy azt [b][color=#00ff00]ELFOGADJA[/color][/b].\n\nA nyújtott válaszai alapján továbbjutott a szóbeli meghallgatásra. Kérjük, a megadott időpontban jelenjen meg a központunkban, és készüljön fel a szóbeli interjúra. (Discordon keress fel)\n\n[b]A meghallgatás időpontjával keress fel egy leadert discordon.\n[i](Amennyiben a megadott időpont nem megfelelő, kérjük, privát üzenetben jelezze a vezetőség felé!)[/i]\n\nGratulálunk, és sok sikert kívánunk a továbbiakban!\n[right][b][color=#4682b4]Nemzeti Nyomozó Iroda[/color][/b]\n[i]Vezetőség[/i][/right]`,
+        },
+        {
+          id: 'bb-2',
+          category: 'BB-code',
+          title: 'ELUTASÍTVA',
+          content: `[center][img]https://i.imgur.com/TDHMFx0.png[/img][/center]\n\n[b][color=#4682b4]Tisztelt Jelentkező![/color][/b]\n\nSajnálattal értesítjük, hogy a Nemzeti Nyomozó Iroda vezetősége feldolgozta a jelentkezési lapját, és a leírtak alapján úgy határozott, hogy azt [b][color=#ff0000]ELUTASÍTJA[/color][/b].\n\n[b]Az elutasítás főbb indokai:[/b]\n[list]\n[*]Indok\n[/list]\n\nNe csüggedjen, amennyiben továbbra is csatlakozni szeretne az állományhoz, a következő felvételi ciklusban (minimum 1-2 hét elteltével) újra beadhatja a jelentkezését egy átdolgozott lappal.\n[right][b][color=#4682b4]Nemzeti Nyomozó Iroda[/color][/b]\n[i]Vezetőség[/i][/right]`,
+        },
+        {
+          id: 'bb-3',
+          category: 'BB-code',
+          title: 'JELENTÉS ÉRTÉKELŐ',
+          content: `[center][img]https://i.imgur.com/TDHMFx0.png[/img][/center]\n[center][b][size=4]Nemzeti Nyomozó Iroda – Jelentések Kiértékelése[/size][/b][/center]\n\n[b][color=#4da6ff]Tisztelt Nyomozó![/color][/b]\n[hr]\nA Vezetőség átnézte a heti jelentéseket és a csatolt bizonyítékokat. Minden rendben volt, szép munkát végzett a héten!\n[list]\n[][b]Állapot:[/b] [b][color=#34d399]Elfogadva[/color][/b]\n[][b]Leadott jelentések:[/b] 1 db\n[][b]Megítélt pénzjutalom:[/b] [b][color=#34d399]$75.000[/color][/b]\n[][b]Átvétel:[/b] Keressen fel egy vezetőségi tagot a kifizetéshez!\n[/list]\n[right][i]További jó munkát kíván,[/i]\n[b]NNI Vezetőség[/b][/right]`,
+        },
+        {
+          id: 'bb-4',
+          category: '/gov',
+          title: 'Felvételi hirdetés (/gov)',
+          content: `/gov Tisztelt Lakosság! A Nemzeti Nyomozó Iroda felvételt hirdet az állományába! Amennyiben elhivatottnak érzi magát a bűnüldözés iránt, várjuk jelentkezését! Jelentkezni a weboldalunkon keresztül tudnak! ((Fórum))`,
+        },
+      ],
+      guides: [
+        { id: 'g-1', category: 'Általános', label: 'Általános tananyag', linkText: 'Általános tananyag', url: 'https://docs.google.com' },
+        { id: 'g-2', category: 'Alosztályok', label: 'Bevetési Osztály tananyag', linkText: 'BO tananyag', url: 'https://docs.google.com' },
+        { id: 'g-3', category: 'Alosztályok', label: 'Bűnügyi Technikai Osztály tananyag', linkText: 'BTO tananyag', url: 'https://docs.google.com' },
+        { id: 'g-4', category: 'Egyéb vizsga köteles dolgok', label: 'Túsztárgyalási Szabályzat és Protokoll', linkText: 'Túsztárgyalás', url: 'https://docs.google.com' },
+        { id: 'g-5', category: 'Egyéb vizsga köteles dolgok', label: 'Repülési Tananyag és Szabályzat', linkText: 'Repülés', url: 'https://docs.google.com' },
+        { id: 'g-6', category: 'Hasznos linkek', label: 'BTK', linkText: 'BTK', url: 'https://docs.google.com' },
+        { id: 'g-7', category: 'Hasznos linkek', label: 'Bindek', linkText: 'Bindek', url: 'https://docs.google.com' },
+        { id: 'g-8', category: 'Aktaíráshoz', label: 'Akta segédlet', linkText: 'Segédlet', url: 'https://docs.google.com' },
+        { id: 'g-9', category: 'Aktaíráshoz', label: 'Akta Fejléc', linkText: 'Akta Fejléc', url: 'https://docs.google.com' },
+      ],
+    };
+
+    let state = loadState();
+    let pendingDeleteEventId = null;
+    let pendingDeleteVehicleId = null;
+    let pendingDeleteRankId = null;
+    let pendingDeleteUsername = null;
+
+    function hashPassword(pw) {
+      let h = 2166136261;
+      for (let i = 0; i < pw.length; i++) {
+        h ^= pw.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatWage(amount) {
+      const num = Number(amount) || 0;
+      return `${num.toLocaleString('hu-HU')} Ft / óra`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          accounts: Array.isArray(parsed.accounts) && parsed.accounts.length > 0 ? parsed.accounts : structuredClone(DEFAULT_STATE.accounts),
+          penalties: parsed.penalties && typeof parsed.penalties === 'object' ? parsed.penalties : structuredClone(DEFAULT_STATE.penalties),
+          reports: Array.isArray(parsed.reports) ? parsed.reports : structuredClone(DEFAULT_STATE.reports),
+          events: Array.isArray(parsed.events) ? parsed.events : structuredClone(DEFAULT_STATE.events),
+          vehicles: Array.isArray(parsed.vehicles) ? parsed.vehicles : structuredClone(DEFAULT_STATE.vehicles),
+          ranks: Array.isArray(parsed.ranks) && parsed.ranks.length > 0 ? parsed.ranks : structuredClone(DEFAULT_STATE.ranks),
+          bbcodes: Array.isArray(parsed.bbcodes) ? parsed.bbcodes : structuredClone(DEFAULT_STATE.bbcodes),
+          guides: Array.isArray(parsed.guides) && parsed.guides.length > 0 ? parsed.guides : structuredClone(DEFAULT_STATE.guides),
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Hiba a mentés során.');
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function getCurrentUser() {
+      if (!state.currentUser) return null;
+      return state.accounts.find((a) => a.username === state.currentUser) || null;
+    }
+
+    function isAdminUser() {
+      const u = getCurrentUser();
+      return Boolean(u && u.isAdmin);
+    }
+
+    function getInitials(name) {
+      const parts = String(name || 'NN').trim().split(/\s+/);
+      return ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase() || 'NN';
+    }
+
+    function nowFormatted() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}. ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    // =====================================================================
+    // BEJELENTKEZÉS & NÉZETKEZELÉS
+    // =====================================================================
+    function saveRememberedCredentials(username, password) {
+      try {
+        localStorage.setItem(SAVED_CREDS_KEY, JSON.stringify({ username, password }));
+      } catch (e) {}
+    }
+
+    function clearRememberedCredentials() {
+      try {
+        localStorage.removeItem(SAVED_CREDS_KEY);
+      } catch (e) {}
+    }
+
+    function loadRememberedCredentials() {
+      try {
+        const raw = localStorage.getItem(SAVED_CREDS_KEY);
+        const userInput = document.getElementById('login-username');
+        const passInput = document.getElementById('login-password');
+        const rememberInput = document.getElementById('login-remember');
+        if (!raw) {
+          if (userInput) userInput.value = '';
+          if (passInput) passInput.value = '';
+          if (rememberInput) rememberInput.checked = true;
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (userInput && parsed.username) userInput.value = parsed.username;
+        if (passInput && parsed.password) passInput.value = parsed.password;
+        if (rememberInput) rememberInput.checked = true;
+      } catch (e) {}
+    }
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+      const remember = document.getElementById('login-remember').checked;
+      const errEl = document.getElementById('login-error');
+
+      const account = state.accounts.find(
+        (a) => a.username.toLowerCase() === username.toLowerCase() && a.passwordHash === hashPassword(password)
+      );
+
+      if (!account) {
+        errEl.textContent = 'Hibás felhasználónév vagy jelszó.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (remember) {
+        saveRememberedCredentials(username, password);
+      } else {
+        clearRememberedCredentials();
+      }
+
+      errEl.classList.add('hidden');
+      state.currentUser = account.username;
+      saveState();
+      renderPortal();
+      showToast(`Üdvözlünk, ${account.fullName}!`);
+    });
+
+    function logout() {
+      state.currentUser = null;
+      saveState();
+      document.getElementById('portal-screen').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      loadRememberedCredentials();
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar-nav').classList.toggle('hidden');
+    }
+
+    function switchTab(tabName) {
+      if (tabName === 'admin' && !isAdminUser()) {
+        tabName = 'overview';
+      }
+      state.activeTab = tabName;
+      saveState();
+
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('bg-blue-600/20', isActive);
+        btn.classList.toggle('text-blue-300', isActive);
+        btn.classList.toggle('border', isActive);
+        btn.classList.toggle('border-blue-500/30', isActive);
+      });
+
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar-nav').classList.add('hidden');
+      }
+
+      renderActiveTab();
+    }
+
+    function changeDutyStatus(newStatus) {
+      state.dutyStatus = newStatus;
+      saveState();
+      renderHeaderAndStats();
+      showToast(`Állapot frissítve: ${newStatus}`);
+    }
+
+    function renderPortal() {
+      const user = getCurrentUser();
+      if (!user) {
+        document.getElementById('portal-screen').classList.add('hidden');
+        document.getElementById('login-screen').classList.remove('hidden');
+        loadRememberedCredentials();
+        return;
+      }
+
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('portal-screen').classList.remove('hidden');
+      document.getElementById('admin-nav-section').classList.toggle('hidden', !user.isAdmin);
+      document.getElementById('event-form').classList.toggle('hidden', !user.isAdmin);
+      document.getElementById('add-vehicle-form').classList.toggle('hidden', !user.isAdmin);
+      document.getElementById('add-rank-form').classList.toggle('hidden', !user.isAdmin);
+
+      renderHeaderAndStats();
+      switchTab(state.activeTab || 'overview');
+    }
+
+    function renderActiveTab() {
+      renderHeaderAndStats();
+      if (state.activeTab === 'overview') renderOverview();
+      if (state.activeTab === 'reports') renderReports();
+      if (state.activeTab === 'events') renderEvents();
+      if (state.activeTab === 'vehicles') renderVehicles();
+      if (state.activeTab === 'ranks') renderRanksAndRoster();
+      if (state.activeTab === 'bbcode') renderBbcodes();
+      if (state.activeTab === 'guides') renderGuides();
+      if (state.activeTab === 'admin' && isAdminUser()) renderAdminAccounts();
+    }
+
+    // =====================================================================
+    // FEJLÉC & 1. SZOLGÁLATI INFÓ
+    // =====================================================================
+    function renderHeaderAndStats() {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      document.getElementById('header-avatar').textContent = getInitials(user.fullName);
+      document.getElementById('header-user-name').textContent = user.fullName;
+      document.getElementById('header-user-badge').textContent = `#${user.badge}`;
+      document.getElementById('header-user-rank').textContent = `${user.rank} • ${user.role}`;
+
+      const dutySelect = document.getElementById('duty-status-select');
+      dutySelect.value = state.dutyStatus || 'Szolgálatban';
+      dutySelect.classList.remove('text-emerald-300', 'text-amber-300', 'text-slate-400');
+      if (state.dutyStatus === 'Szolgálatban') dutySelect.classList.add('text-emerald-300');
+      else if (state.dutyStatus === 'Készenlétben') dutySelect.classList.add('text-amber-300');
+      else dutySelect.classList.add('text-slate-400');
+
+      const myReports = state.reports.filter((r) => r.authorUsername === user.username);
+      const myPenalties = state.penalties[user.username] || [];
+      const totalPenaltyPts = myPenalties.reduce((sum, p) => sum + (Number(p.points) || 0), 0);
+
+      document.getElementById('stat-my-reports').textContent = String(myReports.length);
+      document.getElementById('stat-my-penalties').textContent = String(totalPenaltyPts);
+      const dutyStateEl = document.getElementById('stat-duty-state');
+      dutyStateEl.textContent = state.dutyStatus || 'Szolgálatban';
+      dutyStateEl.classList.remove('text-emerald-400', 'text-amber-400', 'text-slate-400');
+      if (state.dutyStatus === 'Szolgálatban') dutyStateEl.classList.add('text-emerald-400');
+      else if (state.dutyStatus === 'Készenlétben') dutyStateEl.classList.add('text-amber-400');
+      else dutyStateEl.classList.add('text-slate-400');
+    }
+
+    function renderOverview() {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      document.getElementById('card-fullname').textContent = user.fullName;
+      document.getElementById('card-badge').textContent = `#${user.badge}`;
+      document.getElementById('card-rank').textContent = user.rank;
+      document.getElementById('card-role').textContent = user.role;
+
+      const myPenalties = state.penalties[user.username] || [];
+      const penContainer = document.getElementById('my-penalties-list');
+      if (myPenalties.length === 0) {
+        penContainer.innerHTML = `<p class="text-xs sm:text-sm text-slate-400 py-2">Nincs rögzített hibapontod.</p>`;
+      } else {
+        penContainer.innerHTML = myPenalties
+          .map(
+            (p) => `
+              <button type="button" onclick="openPenaltyDetail('${escapeHtml(user.username)}', '${escapeHtml(p.id)}')"
+                class="w-full text-left p-3 rounded-xl bg-tactical-950/80 hover:bg-rose-500/10 border border-slate-800 hover:border-rose-500/40 flex items-center justify-between gap-3 transition cursor-pointer">
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-bold text-rose-300">+${escapeHtml(p.points)} hibapont</p>
+                  <p class="text-[11px] text-slate-400 truncate">${escapeHtml(p.reason)}</p>
+                </div>
+                <span class="text-[11px] font-mono text-slate-500 shrink-0">${escapeHtml(p.date)}</span>
+              </button>
+            `
+          )
+          .join('');
+      }
+
+      const myReports = state.reports.filter((r) => r.authorUsername === user.username).slice(0, 5);
+      const repContainer = document.getElementById('my-recent-reports');
+      if (myReports.length === 0) {
+        repContainer.innerHTML = `<p class="text-xs sm:text-sm text-slate-400 py-2">Még nem küldtél be jelentést.</p>`;
+      } else {
+        repContainer.innerHTML = myReports
+          .map(
+            (r) => `
+              <div class="p-3 rounded-xl bg-tactical-950/80 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-blue-500/15 text-blue-300 border border-blue-500/30">${escapeHtml(r.type)}</span>
+                    <span class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(r.title)}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(r.date)}</p>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold ${
+                  r.status === 'Elfogadva'
+                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                    : r.status === 'Elutasítva'
+                    ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                    : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                }">${escapeHtml(r.status)}</span>
+              </div>
+            `
+          )
+          .join('');
+      }
+    }
+
+    function openPenaltyDetail(targetUsername, penaltyId) {
+      const list = state.penalties[targetUsername] || [];
+      const pen = list.find((p) => p.id === penaltyId);
+      if (!pen) return;
+
+      document.getElementById('penalty-detail-title').textContent = `+${pen.points} Hibapont Részletei`;
+      document.getElementById('penalty-detail-date').textContent = pen.date;
+      document.getElementById('penalty-detail-reason').textContent = pen.reason;
+      document.getElementById('penalty-detail-issuer').textContent = `Kiosztotta: ${pen.issuedBy}`;
+
+      const delBtn = document.getElementById('penalty-detail-delete-btn');
+      if (isAdminUser()) {
+        delBtn.classList.remove('hidden');
+        delBtn.onclick = () => {
+          state.penalties[targetUsername] = (state.penalties[targetUsername] || []).filter((p) => p.id !== penaltyId);
+          saveState();
+          closePenaltyDetailModal();
+          renderActiveTab();
+          showToast('Hibapont törölve.');
+        };
+      } else {
+        delBtn.classList.add('hidden');
+        delBtn.onclick = null;
+      }
+
+      document.getElementById('penalty-detail-modal').classList.remove('hidden');
+    }
+
+    function closePenaltyDetailModal() {
+      document.getElementById('penalty-detail-modal').classList.add('hidden');
+    }
+
+    // =====================================================================
+    // 2. JELENTÉSEK
+    // =====================================================================
+    document.getElementById('report-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+
+      const type = document.getElementById('report-type').value;
+      const title = document.getElementById('report-title').value.trim();
+      const summary = document.getElementById('report-summary').value.trim();
+      if (!title || !summary) return;
+
+      state.reports.unshift({
+        id: `rep-${Date.now()}`,
+        type,
+        title,
+        summary,
+        authorUsername: user.username,
+        authorName: user.fullName,
+        authorBadge: user.badge,
+        date: nowFormatted(),
+        status: 'Függőben',
+        reviewedBy: null,
+        reviewedAt: null,
+      });
+
+      saveState();
+      e.target.reset();
+      renderActiveTab();
+      showToast('Jelentés sikeresen beküldve.');
+    });
+
+    function reviewReport(reportId, newStatus) {
+      if (!isAdminUser()) return;
+      const reviewer = getCurrentUser();
+      const rep = state.reports.find((r) => r.id === reportId);
+      if (!rep) return;
+
+      rep.status = newStatus;
+      rep.reviewedBy = `${reviewer.fullName} (#${reviewer.badge})`;
+      rep.reviewedAt = nowFormatted();
+      saveState();
+      renderActiveTab();
+      showToast(`Jelentés állapota: ${newStatus}`);
+    }
+
+    function deleteReport(reportId) {
+      const user = getCurrentUser();
+      const rep = state.reports.find((r) => r.id === reportId);
+      if (!user || !rep) return;
+      if (!user.isAdmin && rep.authorUsername !== user.username) return;
+
+      state.reports = state.reports.filter((r) => r.id !== reportId);
+      saveState();
+      renderActiveTab();
+      showToast('Jelentés törölve.');
+    }
+
+    function buildReportCardHtml(r, user, canReview) {
+      const canDelete = Boolean(user && (canReview || r.authorUsername === user.username));
+      const statusBadge =
+        r.status === 'Elfogadva'
+          ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Elfogadva</span>'
+          : r.status === 'Elutasítva'
+          ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">Elutasítva</span>'
+          : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">Függőben</span>';
+
+      return `
+        <article class="bg-tactical-950/80 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-blue-500/15 text-blue-300 border border-blue-500/30">${escapeHtml(r.type)}</span>
+                <h4 class="text-sm sm:text-base font-bold text-white break-words">${escapeHtml(r.title)}</h4>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Beküldte: <strong class="text-slate-200">${escapeHtml(r.authorName)}</strong> (#${escapeHtml(r.authorBadge)}) • ${escapeHtml(r.date)}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${statusBadge}
+              ${
+                canDelete
+                  ? `<button type="button" onclick="deleteReport('${escapeHtml(r.id)}')"
+                      class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-[11px] font-bold text-red-300 transition cursor-pointer">
+                      Törlés
+                    </button>`
+                  : ''
+              }
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed break-words">${escapeHtml(r.summary)}</p>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+            <p class="text-[11px] text-slate-400">
+              ${r.reviewedBy ? `Bírálta: <span class="text-slate-200">${escapeHtml(r.reviewedBy)}</span> (${escapeHtml(r.reviewedAt)})` : 'Vezetőségi bírálatra vár.'}
+            </p>
+            ${
+              canReview
+                ? `<div class="flex items-center gap-2">
+                    <button type="button" onclick="reviewReport('${escapeHtml(r.id)}', 'Elfogadva')"
+                      class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-xs font-bold text-emerald-300 transition cursor-pointer">
+                      Elfogadás
+                    </button>
+                    <button type="button" onclick="reviewReport('${escapeHtml(r.id)}', 'Elutasítva')"
+                      class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs font-bold text-rose-300 transition cursor-pointer">
+                      Elutasítás
+                    </button>
+                  </div>`
+                : ''
+            }
+          </div>
+        </article>
+      `;
+    }
+
+    function renderReports() {
+      const container = document.getElementById('reports-list');
+      const user = getCurrentUser();
+      const canReview = isAdminUser();
+
+      if (!state.reports || state.reports.length === 0) {
+        container.innerHTML = `<div class="bg-tactical-900/90 border border-slate-800 rounded-2xl p-6 text-center text-xs sm:text-sm text-slate-400">Nincs rögzített jelentés.</div>`;
+        return;
+      }
+
+      const groups = [
+        {
+          title: 'Függőben lévő jelentések',
+          badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+          items: state.reports.filter((r) => r.status !== 'Elfogadva' && r.status !== 'Elutasítva'),
+        },
+        {
+          title: 'Elfogadott jelentések',
+          badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+          items: state.reports.filter((r) => r.status === 'Elfogadva'),
+        },
+        {
+          title: 'Elutasított jelentések',
+          badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+          items: state.reports.filter((r) => r.status === 'Elutasítva'),
+        },
+      ];
+
+      container.innerHTML = groups
+        .map(
+          (g) => `
+            <div class="bg-tactical-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+                <h3 class="text-sm sm:text-base font-bold text-white">${escapeHtml(g.title)}</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold border ${g.badgeClass}">${g.items.length} db</span>
+              </div>
+              ${
+                g.items.length === 0
+                  ? `<p class="text-xs text-slate-400 py-1">Ebben a kategóriában jelenleg nincs jelentés.</p>`
+                  : `<div class="space-y-3">${g.items.map((r) => buildReportCardHtml(r, user, canReview)).join('')}</div>`
+              }
+            </div>
+          `
+        )
+        .join('');
+    }
+
+    // =====================================================================
+    // 3. ESEMÉNYEK
+    // =====================================================================
+    document.getElementById('event-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdminUser()) return;
+
+      const title = document.getElementById('event-title').value.trim();
+      const date = document.getElementById('event-date').value.trim();
+      const location = document.getElementById('event-location').value.trim();
+      const desc = document.getElementById('event-desc').value.trim();
+      if (!title || !date || !location || !desc) return;
+
+      state.events.unshift({
+        id: `ev-${Date.now()}`,
+        title,
+        date,
+        location,
+        desc,
+        responses: {},
+      });
+
+      saveState();
+      e.target.reset();
+      renderEvents();
+      showToast('Esemény kiírva.');
+    });
+
+    function respondToEvent(eventId, choice) {
+      const user = getCurrentUser();
+      const ev = state.events.find((item) => item.id === eventId);
+      if (!user || !ev) return;
+
+      ev.responses = ev.responses || {};
+      ev.responses[user.username] = choice;
+      saveState();
+      renderEvents();
+      showToast('Részvételi visszajelzés rögzítve.');
+    }
+
+    function openDeleteEventModal(eventId) {
+      if (!isAdminUser()) return;
+      const ev = state.events.find((item) => item.id === eventId);
+      if (!ev) return;
+      pendingDeleteEventId = eventId;
+      document.getElementById('confirm-delete-text').textContent = `Biztosan törölni szeretnéd a(z) „${ev.title}” eseményt?`;
+      document.getElementById('confirm-delete-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteEventId = null;
+      document.getElementById('confirm-delete-modal').classList.add('hidden');
+    }
+
+    document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+      if (!isAdminUser() || !pendingDeleteEventId) return;
+      state.events = state.events.filter((item) => item.id !== pendingDeleteEventId);
+      saveState();
+      closeDeleteModal();
+      renderEvents();
+      showToast('Esemény törölve.');
+    });
+
+    function renderEvents() {
+      const container = document.getElementById('events-list');
+      const user = getCurrentUser();
+      const admin = isAdminUser();
+
+      if (!state.events || state.events.length === 0) {
+        container.innerHTML = `<div class="bg-tactical-900/90 border border-slate-800 rounded-2xl p-6 text-center text-xs sm:text-sm text-slate-400">Nincs kiírt esemény.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.events
+        .map((ev) => {
+          const responses = ev.responses || {};
+          const yesUsers = Object.entries(responses)
+            .filter(([, val]) => val === 'yes')
+            .map(([uname]) => state.accounts.find((a) => a.username === uname)?.fullName || uname);
+          const myChoice = user ? responses[user.username] : null;
+
+          return `
+            <article class="bg-tactical-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-base sm:text-lg font-bold text-white">${escapeHtml(ev.title)}</h3>
+                  <p class="text-xs font-mono text-blue-300 mt-0.5">${escapeHtml(ev.date)} • ${escapeHtml(ev.location)}</p>
+                </div>
+                ${
+                  admin
+                    ? `<button type="button" onclick="openDeleteEventModal('${escapeHtml(ev.id)}')"
+                        class="px-3 py-1 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-xs font-bold text-red-300 transition cursor-pointer">
+                        Törlés
+                      </button>`
+                    : ''
+                }
+              </div>
+
+              <p class="text-xs sm:text-sm text-slate-300">${escapeHtml(ev.desc)}</p>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
+                <p class="text-xs text-slate-400">
+                  Részt vesz (<span class="font-mono text-emerald-300 font-bold">${yesUsers.length}</span>):
+                  <span class="text-slate-300">${yesUsers.length ? escapeHtml(yesUsers.join(', ')) : 'Még nincs visszajelzés'}</span>
+                </p>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="respondToEvent('${escapeHtml(ev.id)}', 'yes')"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                      myChoice === 'yes'
+                        ? 'bg-emerald-600 text-white border-emerald-500'
+                        : 'bg-tactical-950 hover:bg-emerald-500/15 text-emerald-300 border-slate-700'
+                    }">
+                    Ott leszek
+                  </button>
+                  <button type="button" onclick="respondToEvent('${escapeHtml(ev.id)}', 'no')"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                      myChoice === 'no'
+                        ? 'bg-rose-600 text-white border-rose-500'
+                        : 'bg-tactical-950 hover:bg-rose-500/15 text-rose-300 border-slate-700'
+                    }">
+                    Nem tudok jönni
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    // =====================================================================
+    // 4. JÁRMŰPARK
+    // =====================================================================
+    document.getElementById('add-vehicle-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdminUser()) return;
+
+      const name = document.getElementById('veh-name').value.trim();
+      const plate = document.getElementById('veh-plate').value.trim().toUpperCase();
+      const type = document.getElementById('veh-type').value.trim();
+      const image = document.getElementById('veh-image').value.trim();
+      if (!name || !plate || !type) return;
+
+      state.vehicles.push({
+        id: `veh-${Date.now()}`,
+        name,
+        plate,
+        type,
+        image,
+        bookedBy: null,
+      });
+
+      saveState();
+      e.target.reset();
+      renderVehicles();
+      showToast('Új jármű hozzáadva.');
+    });
+
+    function toggleBookVehicle(vehId) {
+      const user = getCurrentUser();
+      const veh = state.vehicles.find((v) => v.id === vehId);
+      if (!user || !veh) return;
+
+      if (!veh.bookedBy) {
+        veh.bookedBy = {
+          username: user.username,
+          fullName: user.fullName,
+          badge: user.badge,
+        };
+        saveState();
+        renderVehicles();
+        showToast(`Jármű lefoglalva: ${veh.plate}`);
+      } else if (veh.bookedBy.username === user.username || user.isAdmin) {
+        veh.bookedBy = null;
+        saveState();
+        renderVehicles();
+        showToast(`Jármű leadva: ${veh.plate}`);
+      }
+    }
+
+    function openEditVehicleModal(vehId) {
+      if (!isAdminUser()) return;
+      const veh = state.vehicles.find((v) => v.id === vehId);
+      if (!veh) return;
+
+      document.getElementById('edit-veh-id').value = veh.id;
+      document.getElementById('edit-veh-name').value = veh.name;
+      document.getElementById('edit-veh-plate').value = veh.plate;
+      document.getElementById('edit-veh-type').value = veh.type;
+      document.getElementById('edit-veh-image').value = veh.image || '';
+      document.getElementById('edit-vehicle-modal').classList.remove('hidden');
+    }
+
+    function closeVehicleModal() {
+      document.getElementById('edit-vehicle-modal').classList.add('hidden');
+    }
+
+    document.getElementById('edit-vehicle-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdminUser()) return;
+
+      const id = document.getElementById('edit-veh-id').value;
+      const veh = state.vehicles.find((v) => v.id === id);
+      if (!veh) return;
+
+      veh.name = document.getElementById('edit-veh-name').value.trim();
+      veh.plate = document.getElementById('edit-veh-plate').value.trim().toUpperCase();
+      veh.type = document.getElementById('edit-veh-type').value.trim();
+      veh.image = document.getElementById('edit-veh-image').value.trim();
+
+      saveState();
+      closeVehicleModal();
+      renderVehicles();
+      showToast('Jármű adatai frissítve.');
+    });
+
+    function openDeleteVehicleModal(vehId) {
+      if (!isAdminUser()) return;
+      const veh = state.vehicles.find((v) => v.id === vehId);
+      if (!veh) return;
+
+      pendingDeleteVehicleId = vehId;
+      document.getElementById('confirm-delete-vehicle-text').textContent = `Biztosan törölni szeretnéd a(z) ${veh.name} (${veh.plate}) járművet?`;
+      document.getElementById('confirm-delete-vehicle-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteVehicleModal() {
+      pendingDeleteVehicleId = null;
+      document.getElementById('confirm-delete-vehicle-modal').classList.add('hidden');
+    }
+
+    document.getElementById('confirm-delete-vehicle-btn').addEventListener('click', () => {
+      if (!isAdminUser() || !pendingDeleteVehicleId) return;
+      state.vehicles = state.vehicles.filter((v) => v.id !== pendingDeleteVehicleId);
+      saveState();
+      closeDeleteVehicleModal();
+      renderVehicles();
+      showToast('Jármű törölve.');
+    });
+
+    function renderVehicles() {
+      const grid = document.getElementById('vehicles-grid');
+      const user = getCurrentUser();
+      const admin = isAdminUser();
+
+      if (!state.vehicles || state.vehicles.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-tactical-900/90 border border-slate-800 rounded-2xl p-6 text-center text-xs sm:text-sm text-slate-400">Nincs jármű a járműparkban.</div>`;
+        return;
+      }
+
+      grid.innerHTML = state.vehicles
+        .map((v) => {
+          const isBooked = Boolean(v.bookedBy);
+          const isMine = isBooked && user && v.bookedBy.username === user.username;
+          const canRelease = isMine || admin;
+
+          return `
+            <article class="bg-tactical-900/90 border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between">
+              <div>
+                <div class="p-3.5 flex items-center justify-between gap-2 bg-tactical-950/70 border-b border-slate-800/80">
+                  <span class="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">${escapeHtml(v.plate)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold ${
+                    isBooked
+                      ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                      : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                  }">${isBooked ? 'Foglalt' : 'Szabad'}</span>
+                </div>
+
+                ${
+                  v.image
+                    ? `<img src="${escapeHtml(v.image)}" alt="${escapeHtml(v.name)}" class="w-full h-36 object-cover border-b border-slate-800/80" />`
+                    : `<div class="w-full h-28 bg-tactical-850/70 border-b border-slate-800/80 flex items-center justify-center px-3 text-center">
+                        <span class="font-mono font-extrabold text-sm text-blue-300/90 tracking-wider">${escapeHtml(v.plate)} • ${escapeHtml(v.name)}</span>
+                      </div>`
+                }
+
+                <div class="p-4 space-y-2">
+                  <h3 class="text-base font-bold text-white">${escapeHtml(v.name)}</h3>
+                  <p class="text-xs text-slate-400">Típus: <span class="text-slate-200">${escapeHtml(v.type)}</span></p>
+                  <div class="p-2.5 rounded-xl bg-tactical-950/80 border border-slate-800 text-xs ${
+                    isBooked ? 'text-rose-300' : 'text-emerald-300'
+                  }">
+                    ${
+                      isBooked
+                        ? `Lefoglalta: <strong>${escapeHtml(v.bookedBy.fullName)}</strong> (#${escapeHtml(v.bookedBy.badge)})`
+                        : 'Jelenleg nincs lefoglalva'
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-4 pt-0 flex flex-wrap items-center gap-2">
+                ${
+                  !isBooked
+                    ? `<button type="button" onclick="toggleBookVehicle('${escapeHtml(v.id)}')"
+                        class="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition cursor-pointer">
+                        Lefoglalás
+                      </button>`
+                    : canRelease
+                    ? `<button type="button" onclick="toggleBookVehicle('${escapeHtml(v.id)}')"
+                        class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition cursor-pointer">
+                        Leadás
+                      </button>`
+                    : `<button type="button" disabled
+                        class="flex-1 py-2 px-3 rounded-xl bg-slate-800 text-xs font-bold text-slate-500 cursor-not-allowed">
+                        Foglalt
+                      </button>`
+                }
+                ${
+                  admin
+                    ? `<button type="button" onclick="openEditVehicleModal('${escapeHtml(v.id)}')"
+                        class="py-2 px-3 rounded-xl bg-tactical-850 hover:bg-tactical-800 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">
+                        Szerkesztés
+                      </button>
+                      <button type="button" onclick="openDeleteVehicleModal('${escapeHtml(v.id)}')"
+                        class="py-2 px-3 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-xs font-bold text-red-300 transition cursor-pointer">
+                        Törlés
+                      </button>`
+                    : ''
+                }
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    // =====================================================================
+    // 5. RANGOK & ÁLLOMÁNY
+    // =====================================================================
+    document.getElementById('add-rank-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdminUser()) return;
+
+      const name = document.getElementById('new-rank-name').value.trim();
+      const code = document.getElementById('new-rank-code').value.trim().toUpperCase();
+      const hourlyWage = Math.max(0, Number(document.getElementById('new-rank-wage').value) || 0);
+      const desc = document.getElementById('new-rank-desc').value.trim();
+      const itemsRaw = document.getElementById('new-rank-items').value;
+      const dutyItems = itemsRaw
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      if (!name || !code || !desc) return;
+
+      state.ranks.push({
+        id: `r-${Date.now()}`,
+        code,
+        name,
+        hourlyWage,
+        desc,
+        dutyItems,
+      });
+
+      saveState();
+      e.target.reset();
+      renderRanksAndRoster();
+      showToast(`Új rang hozzáadva: ${name}`);
+    });
+
+    function openRankDetailModal(rankId) {
+      const rank = state.ranks.find((r) => r.id === rankId);
+      if (!rank) return;
+
+      document.getElementById('rank-detail-code').textContent = rank.code;
+      document.getElementById('rank-detail-title').textContent = rank.name;
+      document.getElementById('rank-detail-desc').textContent = rank.desc;
+      document.getElementById('rank-detail-wage').textContent = `Óránkénti fizetés: ${formatWage(rank.hourlyWage)}`;
+
+      const itemsContainer = document.getElementById('rank-detail-items');
+      const items = Array.isArray(rank.dutyItems) ? rank.dutyItems : [];
+      if (items.length === 0) {
+        itemsContainer.innerHTML = `<p class="text-xs text-slate-400">Ehhez a ranghoz még nincs duty item beállítva.</p>`;
+      } else {
+        itemsContainer.innerHTML = items
+          .map(
+            (item) => `<span class="px-3 py-1 rounded-xl bg-blue-500/15 border border-blue-500/30 text-xs font-semibold text-blue-200">${escapeHtml(item)}</span>`
+          )
+          .join('');
+      }
+
+      document.getElementById('rank-detail-modal').classList.remove('hidden');
+    }
+
+    function closeRankDetailModal() {
+      document.getElementById('rank-detail-modal').classList.add('hidden');
+    }
+
+    function openEditRankModal(rankId) {
+      if (!isAdminUser()) return;
+      const rank = state.ranks.find((r) => r.id === rankId);
+      if (!rank) return;
+
+      document.getElementById('edit-rank-id').value = rank.id;
+      document.getElementById('edit-rank-name').value = rank.name;
+      document.getElementById('edit-rank-code').value = rank.code;
+      document.getElementById('edit-rank-wage').value = Number(rank.hourlyWage) || 0;
+      document.getElementById('edit-rank-desc').value = rank.desc;
+      document.getElementById('edit-rank-items').value = (rank.dutyItems || []).join(', ');
+      document.getElementById('edit-rank-modal').classList.remove('hidden');
+    }
+
+    function closeEditRankModal() {
+      document.getElementById('edit-rank-modal').classList.add('hidden');
+    }
+
+    document.getElementById('edit-rank-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdminUser()) return;
+
+      const id = document.getElementById('edit-rank-id').value;
+      const rank = state.ranks.find((r) => r.id === id);
+      if (!rank) return;
+
+      rank.name = document.getElementById('edit-rank-name').value.trim();
+      rank.code = document.getElementById('edit-rank-code').value.trim().toUpperCase();
+      rank.hourlyWage = Math.max(0, Number(document.getElementById('edit-rank-wage').value) || 0);
+      rank.desc = document.getElementById('edit-rank-desc').value.trim();
+      rank.dutyItems = document
+        .getElementById('edit-rank-items')
+        .value.split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      saveState();
+      closeEditRankModal();
+      renderRanksAndRoster();
+      showToast('Rang adatai mentve.');
+    });
+
+    function openDeleteRankModal(rankId) {
+      if (!isAdminUser()) return;
+      const rank = state.ranks.find((r) => r.id === rankId);
+      if (!rank) return;
+
+      pendingDeleteRankId = rankId;
+      document.getElementById('confirm-delete-rank-text').textContent = `Biztosan törölni szeretnéd a(z) „${rank.name}” (${rank.code}) rangot?`;
+      document.getElementById('confirm-delete-rank-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteRankModal() {
+      pendingDeleteRankId = null;
+      document.getElementById('confirm-delete-rank-modal').classList.add('hidden');
+    }
+
+    document.getElementById('confirm-delete-rank-btn').addEventListener('click', () => {
+      if (!isAdminUser() || !pendingDeleteRankId) return;
+      state.ranks = state.ranks.filter((r) => r.id !== pendingDeleteRankId);
+      saveState();
+      closeDeleteRankModal();
+      renderRanksAndRoster();
+      showToast('Rang törölve.');
+    });
+
+    function renderRanksAndRoster() {
+      const ranksContainer = document.getElementById('ranks-list');
+      const rosterContainer = document.getElementById('roster-list');
+      const admin = isAdminUser();
+
+      ranksContainer.innerHTML = state.ranks
+        .map((r) => {
+          const itemCount = Array.isArray(r.dutyItems) ? r.dutyItems.length : 0;
+          return `
+            <div onclick="openRankDetailModal('${escapeHtml(r.id)}')"
+              class="bg-tactical-900/90 hover:bg-tactical-850/90 border border-slate-800 hover:border-blue-500/40 rounded-2xl p-4 space-y-2.5 transition cursor-pointer">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-blue-500/15 text-blue-300 border border-blue-500/30">${escapeHtml(r.code)}</span>
+                    <h3 class="text-sm sm:text-base font-bold text-white">${escapeHtml(r.name)}</h3>
+                  </div>
+                  <p class="text-xs font-mono font-bold text-emerald-400 mt-1">${formatWage(r.hourlyWage)}</p>
+                </div>
+                ${
+                  admin
+                    ? `<div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                        <button type="button" onclick="openEditRankModal('${escapeHtml(r.id)}')"
+                          class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-[11px] font-bold text-amber-300 transition cursor-pointer">
+                          Szerkesztés
+                        </button>
+                        <button type="button" onclick="openDeleteRankModal('${escapeHtml(r.id)}')"
+                          class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-[11px] font-bold text-red-300 transition cursor-pointer">
+                          Törlés
+                        </button>
+                      </div>`
+                    : ''
+                }
+              </div>
+              <p class="text-xs text-slate-400">${escapeHtml(r.desc)}</p>
+              <p class="text-[11px] font-mono text-blue-300/90 pt-1 border-t border-slate-800/80">
+                Felvehető duty itemek: <strong>${itemCount} db</strong> (kattints a megtekintéshez)
+              </p>
+            </div>
+          `;
+        })
+        .join('');
+
+      rosterContainer.innerHTML = state.accounts
+        .map(
+          (acc) => `
+            <div class="p-3.5 rounded-xl bg-tactical-950/80 border border-slate-800 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(acc.fullName)}</span>
+                  <span class="text-[11px] font-mono text-blue-400">#${escapeHtml(acc.badge)}</span>
+                </div>
+                <p class="text-[11px] text-slate-400 truncate">${escapeHtml(acc.rank)} • ${escapeHtml(acc.role)}</p>
+              </div>
+              ${
+                acc.isAdmin
+                  ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">ADMIN</span>`
+                  : ''
+              }
+            </div>
+          `
+        )
+        .join('');
+    }
+
+    // =====================================================================
+    // 5B. BB-CODE / GOV
+    // =====================================================================
+    document.getElementById('add-bbcode-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const category = document.getElementById('bbcode-category').value;
+      const title = document.getElementById('bbcode-title').value.trim();
+      const content = document.getElementById('bbcode-content').value.trim();
+      if (!title || !content) return;
+
+      state.bbcodes.unshift({
+        id: `bb-${Date.now()}`,
+        category,
+        title,
+        content,
+      });
+
+      saveState();
+      e.target.reset();
+      renderBbcodes();
+      showToast('Sablon hozzáadva.');
+    });
+
+    function copyBbcode(bbId) {
+      const item = state.bbcodes.find((b) => b.id === bbId);
+      if (!item) return;
+      const ta = document.createElement('textarea');
+      ta.value = item.content;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Másolva: ${item.title}`);
+      } catch (e) {
+        showToast('Nem sikerült a másolás.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function deleteBbcode(bbId) {
+      state.bbcodes = state.bbcodes.filter((b) => b.id !== bbId);
+      saveState();
+      renderBbcodes();
+      showToast('Sablon törölve.');
+    }
+
+    function renderBbcodes() {
+      const container = document.getElementById('bbcode-list');
+      if (!state.bbcodes || state.bbcodes.length === 0) {
+        container.innerHTML = `<div class="bg-tactical-900/90 border border-slate-800 rounded-2xl p-6 text-center text-xs sm:text-sm text-slate-400">Nincs rögzített BB-code vagy /gov sablon.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.bbcodes
+        .map(
+          (item) => `
+            <div class="bg-tactical-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold ${
+                    item.category === '/gov'
+                      ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                      : 'bg-blue-500/15 text-blue-300 border border-blue-500/30'
+                  }">${escapeHtml(item.category)}</span>
+                  <h3 class="text-sm sm:text-base font-bold text-white">${escapeHtml(item.title)}</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="copyBbcode('${escapeHtml(item.id)}')"
+                    class="px-3.5 py-1.5 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-xs font-bold text-blue-300 transition cursor-pointer">
+                    Másolás
+                  </button>
+                  <button type="button" onclick="deleteBbcode('${escapeHtml(item.id)}')"
+                    class="px-3.5 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-xs font-bold text-red-300 transition cursor-pointer">
+                    Törlés
+                  </button>
+                </div>
+              </div>
+              <pre class="p-3.5 rounded-xl bg-tactical-950/90 border border-slate-800 text-xs font-mono text-slate-200 whitespace-pre-wrap break-words overflow-x-auto">${escapeHtml(item.content)}</pre>
+            </div>
+          `
+        )
+        .join('');
+    }
+
+    // =====================================================================
+    // 5C. SEGÉDLETEK
+    // =====================================================================
+    function openEditGuideModal(guideId) {
+      if (!isAdminUser()) return;
+      const g = state.guides.find((item) => item.id === guideId);
+      if (!g) return;
+      document.getElementById('edit-guide-id').value = g.id;
+      document.getElementById('edit-guide-label').value = g.label;
+      document.getElementById('edit-guide-url').value = g.url || '';
+      document.getElementById('edit-guide-modal').classList.remove('hidden');
+    }
+
+    function closeEditGuideModal() {
+      document.getElementById('edit-guide-modal').classList.add('hidden');
+    }
+
+    document.getElementById('edit-guide-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdminUser()) return;
+      const id = document.getElementById('edit-guide-id').value;
+      const g = state.guides.find((item) => item.id === id);
+      if (!g) return;
+
+      g.label = document.getElementById('edit-guide-label').value.trim();
+      g.url = document.getElementById('edit-guide-url').value.trim();
+      saveState();
+      closeEditGuideModal();
+      renderGuides();
+      showToast('Segédlet link frissítve.');
+    });
+
+    function renderGuides() {
+      const container = document.getElementById('guides-list');
+      const admin = isAdminUser();
+      const categories = [
+        'Általános',
+        'Alosztályok',
+        'Egyéb vizsga köteles dolgok',
+        'Hasznos linkek',
+        'Aktaíráshoz',
+      ];
+
+      container.innerHTML = categories
+        .map((cat) => {
+          const items = (state.guides || []).filter((g) => g.category === cat);
+          if (items.length === 0) return '';
+          return `
+            <div class="bg-tactical-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+              <h3 class="text-sm sm:text-base font-bold text-white border-b border-slate-800 pb-2.5">${escapeHtml(cat)}</h3>
+              <div class="space-y-2.5">
+                ${items
+                  .map(
+                    (g) => `
+                      <div class="p-3.5 rounded-xl bg-tactical-950/80 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                        <div class="min-w-0">
+                          <p class="text-xs sm:text-sm font-bold text-white">${escapeHtml(g.label)}</p>
+                          <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(g.linkText)}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <a href="${escapeHtml(g.url || '#')}" target="_blank" rel="noopener noreferrer"
+                            class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition">
+                            Katt ide
+                          </a>
+                          ${
+                            admin
+                              ? `<button type="button" onclick="openEditGuideModal('${escapeHtml(g.id)}')"
+                                  class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs font-bold text-amber-300 transition cursor-pointer">
+                                  Link szerkesztése
+                                </button>`
+                              : ''
+                          }
+                        </div>
+                      </div>
+                    `
+                  )
+                  .join('')}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // =====================================================================
+    // 6. FIÓKKEZELÉS / ADMIN
+    // =====================================================================
+    document.getElementById('create-user-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdminUser()) return;
+
+      const username = document.getElementById('new-acc-username').value.trim();
+      const password = document.getElementById('new-acc-password').value;
+      const fullName = document.getElementById('new-acc-fullname').value.trim();
+      const badge = document.getElementById('new-acc-badge').value.trim();
+      const rank = document.getElementById('new-acc-rank').value.trim();
+      const role = document.getElementById('new-acc-role').value.trim();
+      const isAdmin = document.getElementById('new-acc-admin').checked;
+
+      if (!username || password.length < 4 || !fullName || !badge || !rank || !role) {
+        showToast('Tölts ki minden mezőt (a jelszó legalább 4 karakter legyen).');
+        return;
+      }
+
+      if (state.accounts.some((a) => a.username.toLowerCase() === username.toLowerCase())) {
+        showToast('Ez a felhasználónév már foglalt.');
+        return;
+      }
+
+      state.accounts.push({
+        username,
+        passwordHash: hashPassword(password),
+        fullName,
+        badge,
+        rank,
+        role,
+        isAdmin,
+      });
+
+      saveState();
+      e.target.reset();
+      renderAdminAccounts();
+      renderRanksAndRoster();
+      showToast(`Fiók létrehozva: ${fullName}`);
+    });
+
+    function openEditUserModal(username) {
+      if (!isAdminUser()) return;
+      const acc = state.accounts.find((a) => a.username === username);
+      if (!acc) return;
+
+      document.getElementById('edit-user-username').value = acc.username;
+      document.getElementById('edit-user-fullname').value = acc.fullName;
+      document.getElementById('edit-user-badge').value = acc.badge;
+      document.getElementById('edit-user-rank').value = acc.rank;
+      document.getElementById('edit-user-role').value = acc.role;
+      document.getElementById('edit-user-modal').classList.remove('hidden');
+    }
+
+    function closeEditUserModal() {
+      document.getElementById('edit-user-modal').classList.add('hidden');
+    }
+
+    document.getElementById('edit-user-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdminUser()) return;
+
+      const username = document.getElementById('edit-user-username').value;
+      const acc = state.accounts.find((a) => a.username === username);
+      if (!acc) return;
+
+      acc.fullName = document.getElementById('edit-user-fullname').value.trim();
+      acc.badge = document.getElementById('edit-user-badge').value.trim();
+      acc.rank = document.getElementById('edit-user-rank').value.trim();
+      acc.role = document.getElementById('edit-user-role').value.trim();
+
+      saveState();
+      closeEditUserModal();
+      renderActiveTab();
+      showToast('Karakteradatok mentve.');
+    });
+
+    function openGivePenaltyModal(username) {
+      if (!isAdminUser()) return;
+      const acc = state.accounts.find((a) => a.username === username);
+      if (!acc) return;
+
+      document.getElementById('penalty-target-username').value = acc.username;
+      document.getElementById('penalty-target-label').textContent = `Célpont: ${acc.fullName} (#${acc.badge})`;
+      document.getElementById('penalty-points').value = '1';
+      document.getElementById('penalty-reason').value = '';
+      document.getElementById('give-penalty-modal').classList.remove('hidden');
+    }
+
+    function closeGivePenaltyModal() {
+      document.getElementById('give-penalty-modal').classList.add('hidden');
+    }
+
+    document.getElementById('give-penalty-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdminUser()) return;
+      const issuer = getCurrentUser();
+      const targetUsername = document.getElementById('penalty-target-username').value;
+      const points = Math.max(1, Number(document.getElementById('penalty-points').value) || 1);
+      const reason = document.getElementById('penalty-reason').value.trim();
+      if (!targetUsername || !reason) return;
+
+      state.penalties[targetUsername] = state.penalties[targetUsername] || [];
+      state.penalties[targetUsername].unshift({
+        id: `pen-${Date.now()}`,
+        points,
+        reason,
+        issuedBy: `${issuer.fullName} (#${issuer.badge})`,
+        date: nowFormatted(),
+      });
+
+      saveState();
+      closeGivePenaltyModal();
+      renderActiveTab();
+      showToast(`+${points} hibapont kiosztva.`);
+    });
+
+    function renderAdminAccounts() {
+      const container = document.getElementById('admin-accounts-list');
+      const currentUser = getCurrentUser();
+      container.innerHTML = state.accounts
+        .map((acc) => {
+          const list = state.penalties[acc.username] || [];
+          const totalPts = list.reduce((sum, p) => sum + (Number(p.points) || 0), 0);
+          const isSelf = currentUser && currentUser.username === acc.username;
+
+          return `
+            <div class="bg-tactical-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h4 class="text-sm sm:text-base font-bold text-white">${escapeHtml(acc.fullName)}</h4>
+                    <span class="text-xs font-mono text-blue-400">#${escapeHtml(acc.badge)}</span>
+                    <span class="text-xs font-mono text-slate-500">(${escapeHtml(acc.username)})</span>
+                    ${
+                      acc.isAdmin
+                        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">ADMIN</span>`
+                        : ''
+                    }
+                  </div>
+                  <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(acc.rank)} • ${escapeHtml(acc.role)} • Hibapont: <strong class="text-rose-400 font-mono">${totalPts}</strong></p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="openEditUserModal('${escapeHtml(acc.username)}')"
+                    class="px-3 py-1.5 rounded-xl bg-tactical-850 hover:bg-tactical-800 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">
+                    Karakter szerkesztése
+                  </button>
+                  <button type="button" onclick="openGivePenaltyModal('${escapeHtml(acc.username)}')"
+                    class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs font-bold text-rose-300 transition cursor-pointer">
+                    + Hibapont
+                  </button>
+                  ${
+                    !isSelf
+                      ? `<button type="button" onclick="openDeleteUserModal('${escapeHtml(acc.username)}')"
+                          class="px-3 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-xs font-bold text-red-300 transition cursor-pointer">
+                          Törlés
+                        </button>`
+                      : ''
+                  }
+                </div>
+              </div>
+
+              ${
+                list.length > 0
+                  ? `<div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800/80">
+                      ${list
+                        .map(
+                          (p) => `<button type="button" onclick="openPenaltyDetail('${escapeHtml(acc.username)}', '${escapeHtml(p.id)}')"
+                            class="px-2.5 py-1 rounded-lg bg-tactical-950 hover:bg-rose-500/10 border border-slate-800 text-[11px] font-mono text-rose-300 cursor-pointer">
+                            +${escapeHtml(p.points)} pt (${escapeHtml(p.date)})
+                          </button>`
+                        )
+                        .join('')}
+                    </div>`
+                  : ''
+              }
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function openDeleteUserModal(username) {
+      if (!isAdminUser()) return;
+      const currentUser = getCurrentUser();
+      if (currentUser && currentUser.username === username) return;
+      const acc = state.accounts.find((a) => a.username === username);
+      if (!acc) return;
+
+      pendingDeleteUsername = username;
+      document.getElementById('confirm-delete-user-text').textContent = `Biztosan törölni szeretnéd ${acc.fullName} (${acc.username}) fiókját?`;
+      document.getElementById('confirm-delete-user-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteUserModal() {
+      pendingDeleteUsername = null;
+      document.getElementById('confirm-delete-user-modal').classList.add('hidden');
+    }
+
+    document.getElementById('confirm-delete-user-btn').addEventListener('click', () => {
+      if (!isAdminUser() || !pendingDeleteUsername) return;
+      const currentUser = getCurrentUser();
+      if (currentUser && currentUser.username === pendingDeleteUsername) {
+        closeDeleteUserModal();
+        return;
+      }
+
+      state.accounts = state.accounts.filter((a) => a.username !== pendingDeleteUsername);
+      delete state.penalties[pendingDeleteUsername];
+      state.vehicles.forEach((v) => {
+        if (v.bookedBy && v.bookedBy.username === pendingDeleteUsername) {
+          v.bookedBy = null;
+        }
+      });
+
+      saveState();
+      closeDeleteUserModal();
+      renderAdminAccounts();
+      renderRanksAndRoster();
+      showToast('Fiók törölve.');
+    });
+
+    // Indítás
+    renderPortal();
+  </script>
+</body>
+</html>
