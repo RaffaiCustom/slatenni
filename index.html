@@ -67,6 +67,7 @@
         </div>
         <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">NOVA Műveleti Portál Belépés</h1>
         <p class="text-xs sm:text-sm text-slate-400">Lépj be a szolgálati fiókoddal a műveleti felület eléréséhez.</p>
+        <p id="sync-status-badge" class="text-[11px] font-mono text-amber-300"></p>
       </div>
 
       <form id="login-form" class="space-y-4">
@@ -915,12 +916,41 @@
   <!-- Toast üzenet -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl bg-tactical-850 border border-slate-700 text-xs sm:text-sm font-semibold text-white shadow-2xl"></div>
 
-  <script>
-    const STORAGE_KEY = 'nni_bo_portal_v5';
+  <!-- ===================================================================== -->
+  <!-- ONLINE ADATBÁZIS (FIRESTORE) + ALKALMAZÁSLOGIKA                      -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     const SAVED_CREDS_KEY = 'nni_bo_saved_creds_v1';
+    const SESSION_USER_KEY = 'nni_bo_session_user_v1';
+    const CLOUD_DOC_ID = 'nova_portal_shared_state';
+
+    // -----------------------------------------------------------------------
+    // IDE ILLESZD BE A SAJÁT FIREBASE KONFIGODAT (ha nem a Canvas környezet fut):
+    // const FIREBASE_CONFIG_OVERRIDE = {
+    //   apiKey: "...",
+    //   authDomain: "...",
+    //   projectId: "...",
+    //   storageBucket: "...",
+    //   messagingSenderId: "...",
+    //   appId: "..."
+    // };
+    // -----------------------------------------------------------------------
+    const FIREBASE_CONFIG_OVERRIDE = null;
+
+    function hashPassword(pw) {
+      let h = 2166136261;
+      for (let i = 0; i < pw.length; i++) {
+        h ^= pw.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
 
     const DEFAULT_STATE = {
-      currentUser: null,
       activeTab: 'overview',
       dutyStatus: 'Szolgálatban',
       accounts: [
@@ -1106,20 +1136,38 @@
       ],
     };
 
-    let state = loadState();
+    function normalizeSharedState(rawObj) {
+      const base = structuredClone(DEFAULT_STATE);
+      if (!rawObj || typeof rawObj !== 'object') return base;
+      return {
+        ...base,
+        activeTab: typeof rawObj.activeTab === 'string' ? rawObj.activeTab : base.activeTab,
+        dutyStatus: typeof rawObj.dutyStatus === 'string' ? rawObj.dutyStatus : base.dutyStatus,
+        accounts: Array.isArray(rawObj.accounts) && rawObj.accounts.length > 0 ? rawObj.accounts : base.accounts,
+        penalties: rawObj.penalties && typeof rawObj.penalties === 'object' ? rawObj.penalties : base.penalties,
+        reports: Array.isArray(rawObj.reports) ? rawObj.reports : base.reports,
+        events: Array.isArray(rawObj.events) ? rawObj.events : base.events,
+        vehicles: Array.isArray(rawObj.vehicles) ? rawObj.vehicles : base.vehicles,
+        ranks: Array.isArray(rawObj.ranks) && rawObj.ranks.length > 0 ? rawObj.ranks : base.ranks,
+        bbcodes: Array.isArray(rawObj.bbcodes) ? rawObj.bbcodes : base.bbcodes,
+        guides: Array.isArray(rawObj.guides) && rawObj.guides.length > 0 ? rawObj.guides : base.guides,
+      };
+    }
+
+    let db = null;
+    let authUser = null;
+    let sharedDocRef = null;
+    let isCloudConnected = false;
+
+    const state = {
+      ...structuredClone(DEFAULT_STATE),
+      currentUser: sessionStorage.getItem(SESSION_USER_KEY) || null,
+    };
+
     let pendingDeleteEventId = null;
     let pendingDeleteVehicleId = null;
     let pendingDeleteRankId = null;
     let pendingDeleteUsername = null;
-
-    function hashPassword(pw) {
-      let h = 2166136261;
-      for (let i = 0; i < pw.length; i++) {
-        h ^= pw.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return (h >>> 0).toString(16);
-    }
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -1135,36 +1183,6 @@
       return `${num.toLocaleString('hu-HU')} Ft / óra`;
     }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(DEFAULT_STATE),
-          ...parsed,
-          accounts: Array.isArray(parsed.accounts) && parsed.accounts.length > 0 ? parsed.accounts : structuredClone(DEFAULT_STATE.accounts),
-          penalties: parsed.penalties && typeof parsed.penalties === 'object' ? parsed.penalties : structuredClone(DEFAULT_STATE.penalties),
-          reports: Array.isArray(parsed.reports) ? parsed.reports : structuredClone(DEFAULT_STATE.reports),
-          events: Array.isArray(parsed.events) ? parsed.events : structuredClone(DEFAULT_STATE.events),
-          vehicles: Array.isArray(parsed.vehicles) ? parsed.vehicles : structuredClone(DEFAULT_STATE.vehicles),
-          ranks: Array.isArray(parsed.ranks) && parsed.ranks.length > 0 ? parsed.ranks : structuredClone(DEFAULT_STATE.ranks),
-          bbcodes: Array.isArray(parsed.bbcodes) ? parsed.bbcodes : structuredClone(DEFAULT_STATE.bbcodes),
-          guides: Array.isArray(parsed.guides) && parsed.guides.length > 0 ? parsed.guides : structuredClone(DEFAULT_STATE.guides),
-        };
-      } catch (e) {
-        return structuredClone(DEFAULT_STATE);
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        showToast('Hiba a mentés során.');
-      }
-    }
-
     function showToast(message) {
       const toast = document.getElementById('toast');
       if (!toast) return;
@@ -1174,6 +1192,110 @@
       showToast._timer = setTimeout(() => {
         toast.classList.add('hidden');
       }, 2800);
+    }
+
+    function setSyncBadge(text, isOk) {
+      const el = document.getElementById('sync-status-badge');
+      if (!el) return;
+      el.textContent = text;
+      el.className = `text-[11px] font-mono ${isOk ? 'text-emerald-400' : 'text-amber-300'}`;
+    }
+
+    async function saveState() {
+      if (!isCloudConnected || !sharedDocRef || !authUser) {
+        return;
+      }
+      try {
+        const payload = {
+          activeTab: state.activeTab,
+          dutyStatus: state.dutyStatus,
+          accounts: state.accounts,
+          penalties: state.penalties,
+          reports: state.reports,
+          events: state.events,
+          vehicles: state.vehicles,
+          ranks: state.ranks,
+          bbcodes: state.bbcodes,
+          guides: state.guides,
+          updatedAt: Date.now(),
+        };
+        await setDoc(sharedDocRef, payload, { merge: true });
+      } catch (e) {
+        showToast('Online szinkronizálási hiba történt.');
+      }
+    }
+
+    async function initCloudSync() {
+      try {
+        const envConfigRaw = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
+        const parsedEnvConfig = envConfigRaw ? JSON.parse(envConfigRaw) : null;
+        const config = FIREBASE_CONFIG_OVERRIDE || parsedEnvConfig;
+
+        if (!config || !config.apiKey || !config.projectId) {
+          setSyncBadge('Helyi mód: állítsd be a Firebase konfigurációt a közös online adatbázishoz.', false);
+          renderPortal();
+          return;
+        }
+
+        const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'nova-portal';
+        const app = initializeApp(config);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        authUser = auth.currentUser;
+        if (!authUser) {
+          setSyncBadge('Sikertelen online azonosítás.', false);
+          renderPortal();
+          return;
+        }
+
+        sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'portal_state', CLOUD_DOC_ID);
+        isCloudConnected = true;
+
+        const snap = await getDoc(sharedDocRef);
+        if (!snap.exists()) {
+          const initial = normalizeSharedState(DEFAULT_STATE);
+          await setDoc(sharedDocRef, initial);
+          Object.assign(state, initial);
+        } else {
+          const merged = normalizeSharedState(snap.data());
+          Object.assign(state, merged);
+        }
+
+        setSyncBadge('Online adatbázis aktív — minden eszközön szinkronizálva.', true);
+        renderPortal();
+
+        onSnapshot(
+          sharedDocRef,
+          (docSnap) => {
+            if (!docSnap.exists()) return;
+            const remote = normalizeSharedState(docSnap.data());
+            const prevTab = state.activeTab;
+            const prevUser = state.currentUser;
+            Object.assign(state, remote);
+            state.currentUser = prevUser;
+            state.activeTab = prevTab || remote.activeTab || 'overview';
+
+            if (state.currentUser && !state.accounts.some((a) => a.username === state.currentUser)) {
+              state.currentUser = null;
+              sessionStorage.removeItem(SESSION_USER_KEY);
+            }
+            renderPortal();
+          },
+          () => {
+            setSyncBadge('Kapcsolati hiba az online adatbázissal.', false);
+          }
+        );
+      } catch (e) {
+        setSyncBadge('Online adatbázis nem elérhető — ellenőrizd a beállításokat.', false);
+        renderPortal();
+      }
     }
 
     function getCurrentUser() {
@@ -1231,12 +1353,22 @@
       } catch (e) {}
     }
 
-    document.getElementById('login-form').addEventListener('submit', (e) => {
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const username = document.getElementById('login-username').value.trim();
       const password = document.getElementById('login-password').value;
       const remember = document.getElementById('login-remember').checked;
       const errEl = document.getElementById('login-error');
+
+      if (isCloudConnected && sharedDocRef) {
+        try {
+          const freshSnap = await getDoc(sharedDocRef);
+          if (freshSnap.exists()) {
+            const freshState = normalizeSharedState(freshSnap.data());
+            Object.assign(state, freshState);
+          }
+        } catch (err) {}
+      }
 
       const account = state.accounts.find(
         (a) => a.username.toLowerCase() === username.toLowerCase() && a.passwordHash === hashPassword(password)
@@ -1256,24 +1388,24 @@
 
       errEl.classList.add('hidden');
       state.currentUser = account.username;
-      saveState();
+      sessionStorage.setItem(SESSION_USER_KEY, account.username);
       renderPortal();
       showToast(`Üdvözlünk, ${account.fullName}!`);
     });
 
     function logout() {
       state.currentUser = null;
-      saveState();
+      sessionStorage.removeItem(SESSION_USER_KEY);
       document.getElementById('portal-screen').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
       loadRememberedCredentials();
     }
 
-    function toggleMobileSidebar() {
+    window.toggleMobileSidebar = function () {
       document.getElementById('sidebar-nav').classList.toggle('hidden');
-    }
+    };
 
-    function switchTab(tabName) {
+    window.switchTab = function (tabName) {
       if (tabName === 'admin' && !isAdminUser()) {
         tabName = 'overview';
       }
@@ -1297,14 +1429,16 @@
       }
 
       renderActiveTab();
-    }
+    };
 
-    function changeDutyStatus(newStatus) {
+    window.changeDutyStatus = function (newStatus) {
       state.dutyStatus = newStatus;
       saveState();
       renderHeaderAndStats();
       showToast(`Állapot frissítve: ${newStatus}`);
-    }
+    };
+
+    window.logout = logout;
 
     function renderPortal() {
       const user = getCurrentUser();
@@ -1322,20 +1456,32 @@
       document.getElementById('add-vehicle-form').classList.toggle('hidden', !user.isAdmin);
       document.getElementById('add-rank-form').classList.toggle('hidden', !user.isAdmin);
 
-      renderHeaderAndStats();
-      switchTab(state.activeTab || 'overview');
+      const targetTab = state.activeTab === 'admin' && !user.isAdmin ? 'overview' : (state.activeTab || 'overview');
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${targetTab}`);
+      });
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === targetTab;
+        btn.classList.toggle('bg-blue-600/20', isActive);
+        btn.classList.toggle('text-blue-300', isActive);
+        btn.classList.toggle('border', isActive);
+        btn.classList.toggle('border-blue-500/30', isActive);
+      });
+
+      renderActiveTab();
     }
 
     function renderActiveTab() {
       renderHeaderAndStats();
-      if (state.activeTab === 'overview') renderOverview();
-      if (state.activeTab === 'reports') renderReports();
-      if (state.activeTab === 'events') renderEvents();
-      if (state.activeTab === 'vehicles') renderVehicles();
-      if (state.activeTab === 'ranks') renderRanksAndRoster();
-      if (state.activeTab === 'bbcode') renderBbcodes();
-      if (state.activeTab === 'guides') renderGuides();
-      if (state.activeTab === 'admin' && isAdminUser()) renderAdminAccounts();
+      const tab = state.activeTab || 'overview';
+      if (tab === 'overview') renderOverview();
+      if (tab === 'reports') renderReports();
+      if (tab === 'events') renderEvents();
+      if (tab === 'vehicles') renderVehicles();
+      if (tab === 'ranks') renderRanksAndRoster();
+      if (tab === 'bbcode') renderBbcodes();
+      if (tab === 'guides') renderGuides();
+      if (tab === 'admin' && isAdminUser()) renderAdminAccounts();
     }
 
     // =====================================================================
@@ -1431,7 +1577,7 @@
       }
     }
 
-    function openPenaltyDetail(targetUsername, penaltyId) {
+    window.openPenaltyDetail = function (targetUsername, penaltyId) {
       const list = state.penalties[targetUsername] || [];
       const pen = list.find((p) => p.id === penaltyId);
       if (!pen) return;
@@ -1457,11 +1603,11 @@
       }
 
       document.getElementById('penalty-detail-modal').classList.remove('hidden');
-    }
+    };
 
-    function closePenaltyDetailModal() {
+    window.closePenaltyDetailModal = function () {
       document.getElementById('penalty-detail-modal').classList.add('hidden');
-    }
+    };
 
     // =====================================================================
     // 2. JELENTÉSEK
@@ -1496,7 +1642,7 @@
       showToast('Jelentés sikeresen beküldve.');
     });
 
-    function reviewReport(reportId, newStatus) {
+    window.reviewReport = function (reportId, newStatus) {
       if (!isAdminUser()) return;
       const reviewer = getCurrentUser();
       const rep = state.reports.find((r) => r.id === reportId);
@@ -1508,9 +1654,9 @@
       saveState();
       renderActiveTab();
       showToast(`Jelentés állapota: ${newStatus}`);
-    }
+    };
 
-    function deleteReport(reportId) {
+    window.deleteReport = function (reportId) {
       const user = getCurrentUser();
       const rep = state.reports.find((r) => r.id === reportId);
       if (!user || !rep) return;
@@ -1520,7 +1666,7 @@
       saveState();
       renderActiveTab();
       showToast('Jelentés törölve.');
-    }
+    };
 
     function buildReportCardHtml(r, user, canReview) {
       const canDelete = Boolean(user && (canReview || r.authorUsername === user.username));
@@ -1654,7 +1800,7 @@
       showToast('Esemény kiírva.');
     });
 
-    function respondToEvent(eventId, choice) {
+    window.respondToEvent = function (eventId, choice) {
       const user = getCurrentUser();
       const ev = state.events.find((item) => item.id === eventId);
       if (!user || !ev) return;
@@ -1664,21 +1810,21 @@
       saveState();
       renderEvents();
       showToast('Részvételi visszajelzés rögzítve.');
-    }
+    };
 
-    function openDeleteEventModal(eventId) {
+    window.openDeleteEventModal = function (eventId) {
       if (!isAdminUser()) return;
       const ev = state.events.find((item) => item.id === eventId);
       if (!ev) return;
       pendingDeleteEventId = eventId;
       document.getElementById('confirm-delete-text').textContent = `Biztosan törölni szeretnéd a(z) „${ev.title}” eseményt?`;
       document.getElementById('confirm-delete-modal').classList.remove('hidden');
-    }
+    };
 
-    function closeDeleteModal() {
+    window.closeDeleteModal = function () {
       pendingDeleteEventId = null;
       document.getElementById('confirm-delete-modal').classList.add('hidden');
-    }
+    };
 
     document.getElementById('confirm-delete-btn').addEventListener('click', () => {
       if (!isAdminUser() || !pendingDeleteEventId) return;
@@ -1784,7 +1930,7 @@
       showToast('Új jármű hozzáadva.');
     });
 
-    function toggleBookVehicle(vehId) {
+    window.toggleBookVehicle = function (vehId) {
       const user = getCurrentUser();
       const veh = state.vehicles.find((v) => v.id === vehId);
       if (!user || !veh) return;
@@ -1804,9 +1950,9 @@
         renderVehicles();
         showToast(`Jármű leadva: ${veh.plate}`);
       }
-    }
+    };
 
-    function openEditVehicleModal(vehId) {
+    window.openEditVehicleModal = function (vehId) {
       if (!isAdminUser()) return;
       const veh = state.vehicles.find((v) => v.id === vehId);
       if (!veh) return;
@@ -1817,11 +1963,11 @@
       document.getElementById('edit-veh-type').value = veh.type;
       document.getElementById('edit-veh-image').value = veh.image || '';
       document.getElementById('edit-vehicle-modal').classList.remove('hidden');
-    }
+    };
 
-    function closeVehicleModal() {
+    window.closeVehicleModal = function () {
       document.getElementById('edit-vehicle-modal').classList.add('hidden');
-    }
+    };
 
     document.getElementById('edit-vehicle-form').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1842,7 +1988,7 @@
       showToast('Jármű adatai frissítve.');
     });
 
-    function openDeleteVehicleModal(vehId) {
+    window.openDeleteVehicleModal = function (vehId) {
       if (!isAdminUser()) return;
       const veh = state.vehicles.find((v) => v.id === vehId);
       if (!veh) return;
@@ -1850,12 +1996,12 @@
       pendingDeleteVehicleId = vehId;
       document.getElementById('confirm-delete-vehicle-text').textContent = `Biztosan törölni szeretnéd a(z) ${veh.name} (${veh.plate}) járművet?`;
       document.getElementById('confirm-delete-vehicle-modal').classList.remove('hidden');
-    }
+    };
 
-    function closeDeleteVehicleModal() {
+    window.closeDeleteVehicleModal = function () {
       pendingDeleteVehicleId = null;
       document.getElementById('confirm-delete-vehicle-modal').classList.add('hidden');
-    }
+    };
 
     document.getElementById('confirm-delete-vehicle-btn').addEventListener('click', () => {
       if (!isAdminUser() || !pendingDeleteVehicleId) return;
@@ -1987,7 +2133,7 @@
       showToast(`Új rang hozzáadva: ${name}`);
     });
 
-    function openRankDetailModal(rankId) {
+    window.openRankDetailModal = function (rankId) {
       const rank = state.ranks.find((r) => r.id === rankId);
       if (!rank) return;
 
@@ -2009,13 +2155,13 @@
       }
 
       document.getElementById('rank-detail-modal').classList.remove('hidden');
-    }
+    };
 
-    function closeRankDetailModal() {
+    window.closeRankDetailModal = function () {
       document.getElementById('rank-detail-modal').classList.add('hidden');
-    }
+    };
 
-    function openEditRankModal(rankId) {
+    window.openEditRankModal = function (rankId) {
       if (!isAdminUser()) return;
       const rank = state.ranks.find((r) => r.id === rankId);
       if (!rank) return;
@@ -2027,11 +2173,11 @@
       document.getElementById('edit-rank-desc').value = rank.desc;
       document.getElementById('edit-rank-items').value = (rank.dutyItems || []).join(', ');
       document.getElementById('edit-rank-modal').classList.remove('hidden');
-    }
+    };
 
-    function closeEditRankModal() {
+    window.closeEditRankModal = function () {
       document.getElementById('edit-rank-modal').classList.add('hidden');
-    }
+    };
 
     document.getElementById('edit-rank-form').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -2057,7 +2203,7 @@
       showToast('Rang adatai mentve.');
     });
 
-    function openDeleteRankModal(rankId) {
+    window.openDeleteRankModal = function (rankId) {
       if (!isAdminUser()) return;
       const rank = state.ranks.find((r) => r.id === rankId);
       if (!rank) return;
@@ -2065,12 +2211,12 @@
       pendingDeleteRankId = rankId;
       document.getElementById('confirm-delete-rank-text').textContent = `Biztosan törölni szeretnéd a(z) „${rank.name}” (${rank.code}) rangot?`;
       document.getElementById('confirm-delete-rank-modal').classList.remove('hidden');
-    }
+    };
 
-    function closeDeleteRankModal() {
+    window.closeDeleteRankModal = function () {
       pendingDeleteRankId = null;
       document.getElementById('confirm-delete-rank-modal').classList.add('hidden');
-    }
+    };
 
     document.getElementById('confirm-delete-rank-btn').addEventListener('click', () => {
       if (!isAdminUser() || !pendingDeleteRankId) return;
@@ -2169,7 +2315,7 @@
       showToast('Sablon hozzáadva.');
     });
 
-    function copyBbcode(bbId) {
+    window.copyBbcode = function (bbId) {
       const item = state.bbcodes.find((b) => b.id === bbId);
       if (!item) return;
       const ta = document.createElement('textarea');
@@ -2185,14 +2331,14 @@
         showToast('Nem sikerült a másolás.');
       }
       document.body.removeChild(ta);
-    }
+    };
 
-    function deleteBbcode(bbId) {
+    window.deleteBbcode = function (bbId) {
       state.bbcodes = state.bbcodes.filter((b) => b.id !== bbId);
       saveState();
       renderBbcodes();
       showToast('Sablon törölve.');
-    }
+    };
 
     function renderBbcodes() {
       const container = document.getElementById('bbcode-list');
@@ -2235,7 +2381,7 @@
     // =====================================================================
     // 5C. SEGÉDLETEK
     // =====================================================================
-    function openEditGuideModal(guideId) {
+    window.openEditGuideModal = function (guideId) {
       if (!isAdminUser()) return;
       const g = state.guides.find((item) => item.id === guideId);
       if (!g) return;
@@ -2243,11 +2389,11 @@
       document.getElementById('edit-guide-label').value = g.label;
       document.getElementById('edit-guide-url').value = g.url || '';
       document.getElementById('edit-guide-modal').classList.remove('hidden');
-    }
+    };
 
-    function closeEditGuideModal() {
+    window.closeEditGuideModal = function () {
       document.getElementById('edit-guide-modal').classList.add('hidden');
-    }
+    };
 
     document.getElementById('edit-guide-form').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -2358,7 +2504,7 @@
       showToast(`Fiók létrehozva: ${fullName}`);
     });
 
-    function openEditUserModal(username) {
+    window.openEditUserModal = function (username) {
       if (!isAdminUser()) return;
       const acc = state.accounts.find((a) => a.username === username);
       if (!acc) return;
@@ -2369,11 +2515,11 @@
       document.getElementById('edit-user-rank').value = acc.rank;
       document.getElementById('edit-user-role').value = acc.role;
       document.getElementById('edit-user-modal').classList.remove('hidden');
-    }
+    };
 
-    function closeEditUserModal() {
+    window.closeEditUserModal = function () {
       document.getElementById('edit-user-modal').classList.add('hidden');
-    }
+    };
 
     document.getElementById('edit-user-form').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -2394,7 +2540,7 @@
       showToast('Karakteradatok mentve.');
     });
 
-    function openGivePenaltyModal(username) {
+    window.openGivePenaltyModal = function (username) {
       if (!isAdminUser()) return;
       const acc = state.accounts.find((a) => a.username === username);
       if (!acc) return;
@@ -2404,11 +2550,11 @@
       document.getElementById('penalty-points').value = '1';
       document.getElementById('penalty-reason').value = '';
       document.getElementById('give-penalty-modal').classList.remove('hidden');
-    }
+    };
 
-    function closeGivePenaltyModal() {
+    window.closeGivePenaltyModal = function () {
       document.getElementById('give-penalty-modal').classList.add('hidden');
-    }
+    };
 
     document.getElementById('give-penalty-form').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -2500,7 +2646,7 @@
         .join('');
     }
 
-    function openDeleteUserModal(username) {
+    window.openDeleteUserModal = function (username) {
       if (!isAdminUser()) return;
       const currentUser = getCurrentUser();
       if (currentUser && currentUser.username === username) return;
@@ -2510,12 +2656,12 @@
       pendingDeleteUsername = username;
       document.getElementById('confirm-delete-user-text').textContent = `Biztosan törölni szeretnéd ${acc.fullName} (${acc.username}) fiókját?`;
       document.getElementById('confirm-delete-user-modal').classList.remove('hidden');
-    }
+    };
 
-    function closeDeleteUserModal() {
+    window.closeDeleteUserModal = function () {
       pendingDeleteUsername = null;
       document.getElementById('confirm-delete-user-modal').classList.add('hidden');
-    }
+    };
 
     document.getElementById('confirm-delete-user-btn').addEventListener('click', () => {
       if (!isAdminUser() || !pendingDeleteUsername) return;
@@ -2540,8 +2686,7 @@
       showToast('Fiók törölve.');
     });
 
-    // Indítás
-    renderPortal();
+    initCloudSync();
   </script>
 </body>
 </html>
