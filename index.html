@@ -928,18 +928,15 @@
     const SESSION_USER_KEY = 'nni_bo_session_user_v1';
     const CLOUD_DOC_ID = 'nova_portal_shared_state';
 
-    // -----------------------------------------------------------------------
-    // IDE ILLESZD BE A SAJÁT FIREBASE KONFIGODAT (ha nem a Canvas környezet fut):
-    // const FIREBASE_CONFIG_OVERRIDE = {
-    //   apiKey: "...",
-    //   authDomain: "...",
-    //   projectId: "...",
-    //   storageBucket: "...",
-    //   messagingSenderId: "...",
-    //   appId: "..."
-    // };
-    // -----------------------------------------------------------------------
-    const FIREBASE_CONFIG_OVERRIDE = null;
+    const FIREBASE_CONFIG_OVERRIDE = {
+      apiKey: "AIzaSyA14hFGwZKKzMxZwzyOfoJWoaYOpYcZSw0",
+      authDomain: "slatenni.firebaseapp.com",
+      projectId: "slatenni",
+      storageBucket: "slatenni.firebasestorage.app",
+      messagingSenderId: "621841051998",
+      appId: "1:621841051998:web:2ae69531a1b4ce627a9fcf",
+      measurementId: "G-FM6T56GXXC"
+    };
 
     function hashPassword(pw) {
       let h = 2166136261;
@@ -1245,16 +1242,12 @@
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           await signInWithCustomToken(auth, __initial_auth_token);
         } else {
-          await signInAnonymously(auth);
+          try {
+            await signInAnonymously(auth);
+          } catch (authErr) {}
         }
 
-        authUser = auth.currentUser;
-        if (!authUser) {
-          setSyncBadge('Sikertelen online azonosítás.', false);
-          renderPortal();
-          return;
-        }
-
+        authUser = auth.currentUser || { uid: 'public-client' };
         sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'portal_state', CLOUD_DOC_ID);
         isCloudConnected = true;
 
