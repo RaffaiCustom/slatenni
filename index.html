@@ -187,10 +187,10 @@
           class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-tactical-850 hover:text-white transition cursor-pointer">
           BB-code/gov
         </button>
-        <button type="button" data-tab="guides" onclick="switchTab('guides')"
-          class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-tactical-850 hover:text-white transition cursor-pointer">
+        <a href="segedletek.html"
+          class="nav-btn block w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-tactical-850 hover:text-white transition">
           Segédletek
-        </button>
+        </a>
 
         <div id="admin-nav-section" class="hidden pt-3 mt-2 border-t border-slate-800 space-y-1">
           <p class="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-amber-400">Parancsnokság</p>
@@ -495,16 +495,6 @@
           </form>
 
           <div id="bbcode-list" class="space-y-4"></div>
-        </section>
-
-        <!-- 5C. SEGÉDLETEK -->
-        <section id="tab-guides" class="tab-panel hidden space-y-6">
-          <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Segédletek</h2>
-            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Tananyagok, vizsgaköteles szabályzatok, hasznos linkek és aktaírási segédletek</p>
-          </div>
-
-          <div id="guides-list" class="space-y-5"></div>
         </section>
 
         <!-- 6. FIÓKKEZELÉS / ADMIN -->
@@ -878,41 +868,6 @@
     </div>
   </div>
 
-  <!-- Segédlet link szerkesztése (Admin) -->
-  <div id="edit-guide-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-tactical-900 border border-amber-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h4 class="text-base font-bold text-white">Segédlet Link Szerkesztése</h4>
-        <button type="button" onclick="closeEditGuideModal()" class="px-2.5 py-1 text-xs font-bold text-slate-400 hover:text-white rounded-lg cursor-pointer">
-          Bezár
-        </button>
-      </div>
-      <form id="edit-guide-form" class="space-y-3.5">
-        <input type="hidden" id="edit-guide-id" />
-        <div>
-          <label for="edit-guide-label" class="block text-xs font-semibold text-slate-300 mb-1">Megnevezés</label>
-          <input id="edit-guide-label" type="text" required
-            class="w-full px-3.5 py-2 rounded-xl bg-tactical-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
-        </div>
-        <div>
-          <label for="edit-guide-url" class="block text-xs font-semibold text-slate-300 mb-1">Cél URL (ahova a „Katt ide” dob) *</label>
-          <input id="edit-guide-url" type="url" required placeholder="https://..."
-            class="w-full px-3.5 py-2 rounded-xl bg-tactical-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeEditGuideModal()"
-            class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
-            Mégse
-          </button>
-          <button type="submit"
-            class="px-4 py-2 text-xs font-bold rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 transition cursor-pointer">
-            Mentés
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- Toast üzenet -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl bg-tactical-850 border border-slate-700 text-xs sm:text-sm font-semibold text-white shadow-2xl"></div>
 
@@ -1120,17 +1075,6 @@
           content: `/gov Tisztelt Lakosság! A Nemzeti Nyomozó Iroda felvételt hirdet az állományába! Amennyiben elhivatottnak érzi magát a bűnüldözés iránt, várjuk jelentkezését! Jelentkezni a weboldalunkon keresztül tudnak! ((Fórum))`,
         },
       ],
-      guides: [
-        { id: 'g-1', category: 'Általános', label: 'Általános tananyag', linkText: 'Általános tananyag', url: 'https://docs.google.com' },
-        { id: 'g-2', category: 'Alosztályok', label: 'Bevetési Osztály tananyag', linkText: 'BO tananyag', url: 'https://docs.google.com' },
-        { id: 'g-3', category: 'Alosztályok', label: 'Bűnügyi Technikai Osztály tananyag', linkText: 'BTO tananyag', url: 'https://docs.google.com' },
-        { id: 'g-4', category: 'Egyéb vizsga köteles dolgok', label: 'Túsztárgyalási Szabályzat és Protokoll', linkText: 'Túsztárgyalás', url: 'https://docs.google.com' },
-        { id: 'g-5', category: 'Egyéb vizsga köteles dolgok', label: 'Repülési Tananyag és Szabályzat', linkText: 'Repülés', url: 'https://docs.google.com' },
-        { id: 'g-6', category: 'Hasznos linkek', label: 'BTK', linkText: 'BTK', url: 'https://docs.google.com' },
-        { id: 'g-7', category: 'Hasznos linkek', label: 'Bindek', linkText: 'Bindek', url: 'https://docs.google.com' },
-        { id: 'g-8', category: 'Aktaíráshoz', label: 'Akta segédlet', linkText: 'Segédlet', url: 'https://docs.google.com' },
-        { id: 'g-9', category: 'Aktaíráshoz', label: 'Akta Fejléc', linkText: 'Akta Fejléc', url: 'https://docs.google.com' },
-      ],
     };
 
     function normalizeSharedState(rawObj) {
@@ -1147,7 +1091,6 @@
         vehicles: Array.isArray(rawObj.vehicles) ? rawObj.vehicles : base.vehicles,
         ranks: Array.isArray(rawObj.ranks) && rawObj.ranks.length > 0 ? rawObj.ranks : base.ranks,
         bbcodes: Array.isArray(rawObj.bbcodes) ? rawObj.bbcodes : base.bbcodes,
-        guides: Array.isArray(rawObj.guides) && rawObj.guides.length > 0 ? rawObj.guides : base.guides,
       };
     }
 
@@ -1213,7 +1156,6 @@
           vehicles: state.vehicles,
           ranks: state.ranks,
           bbcodes: state.bbcodes,
-          guides: state.guides,
           updatedAt: Date.now(),
         };
         await setDoc(sharedDocRef, payload, { merge: true });
@@ -1473,7 +1415,6 @@
       if (tab === 'vehicles') renderVehicles();
       if (tab === 'ranks') renderRanksAndRoster();
       if (tab === 'bbcode') renderBbcodes();
-      if (tab === 'guides') renderGuides();
       if (tab === 'admin' && isAdminUser()) renderAdminAccounts();
     }
 
@@ -2368,90 +2309,6 @@
             </div>
           `
         )
-        .join('');
-    }
-
-    // =====================================================================
-    // 5C. SEGÉDLETEK
-    // =====================================================================
-    window.openEditGuideModal = function (guideId) {
-      if (!isAdminUser()) return;
-      const g = state.guides.find((item) => item.id === guideId);
-      if (!g) return;
-      document.getElementById('edit-guide-id').value = g.id;
-      document.getElementById('edit-guide-label').value = g.label;
-      document.getElementById('edit-guide-url').value = g.url || '';
-      document.getElementById('edit-guide-modal').classList.remove('hidden');
-    };
-
-    window.closeEditGuideModal = function () {
-      document.getElementById('edit-guide-modal').classList.add('hidden');
-    };
-
-    document.getElementById('edit-guide-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!isAdminUser()) return;
-      const id = document.getElementById('edit-guide-id').value;
-      const g = state.guides.find((item) => item.id === id);
-      if (!g) return;
-
-      g.label = document.getElementById('edit-guide-label').value.trim();
-      g.url = document.getElementById('edit-guide-url').value.trim();
-      saveState();
-      closeEditGuideModal();
-      renderGuides();
-      showToast('Segédlet link frissítve.');
-    });
-
-    function renderGuides() {
-      const container = document.getElementById('guides-list');
-      const admin = isAdminUser();
-      const categories = [
-        'Általános',
-        'Alosztályok',
-        'Egyéb vizsga köteles dolgok',
-        'Hasznos linkek',
-        'Aktaíráshoz',
-      ];
-
-      container.innerHTML = categories
-        .map((cat) => {
-          const items = (state.guides || []).filter((g) => g.category === cat);
-          if (items.length === 0) return '';
-          return `
-            <div class="bg-tactical-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
-              <h3 class="text-sm sm:text-base font-bold text-white border-b border-slate-800 pb-2.5">${escapeHtml(cat)}</h3>
-              <div class="space-y-2.5">
-                ${items
-                  .map(
-                    (g) => `
-                      <div class="p-3.5 rounded-xl bg-tactical-950/80 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
-                        <div class="min-w-0">
-                          <p class="text-xs sm:text-sm font-bold text-white">${escapeHtml(g.label)}</p>
-                          <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(g.linkText)}</p>
-                        </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                          <a href="${escapeHtml(g.url || '#')}" target="_blank" rel="noopener noreferrer"
-                            class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition">
-                            Katt ide
-                          </a>
-                          ${
-                            admin
-                              ? `<button type="button" onclick="openEditGuideModal('${escapeHtml(g.id)}')"
-                                  class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs font-bold text-amber-300 transition cursor-pointer">
-                                  Link szerkesztése
-                                </button>`
-                              : ''
-                          }
-                        </div>
-                      </div>
-                    `
-                  )
-                  .join('')}
-              </div>
-            </div>
-          `;
-        })
         .join('');
     }
 
